@@ -11,8 +11,8 @@ Everything is 30 fps, except the Aquarist (24 fps, as his file is).
 | Monster | Animation | Frames | Seconds | Loops | File |
 |---|---|---|---|---|---|
 | The Aquarist (floor 1, replaces Dewey) | Idle | 144 | 6.0 | yes | `aquarist/export/Aquarist_Idle.fbx` |
-| | IdleTank | 168 | 7.0 | yes | `Aquarist_IdleTank.fbx` |
-| | IdleSearch | 132 | 5.5 | yes | `Aquarist_IdleSearch.fbx` |
+| | Idle2 | 144 | 6.0 | yes | `Aquarist_Idle2.fbx` |
+| | Idle3 | 144 | 6.0 | yes | `Aquarist_Idle3.fbx` |
 | | Walk | 26 | 1.08 | yes | `Aquarist_Walk.fbx` |
 | | Run | 14 | 0.58 | yes | `Aquarist_Run.fbx` |
 | Dewey (poster monster, replaced by the Aquarist) | Idle | 120 | 4.0 | yes | `poster_monster/export/PosterMonster_Idle.fbx` |
@@ -86,16 +86,15 @@ the ribs rattle on each footfall. See [aquarist/README.md](aquarist/README.md).
 - **Idle:** weight on one leg, then the other. Two breaths open the ribcage. A slow look to his
   right, then a sudden doll-like tilt of the bowl (the mask slips a little), held, and back.
   The fingers ripple shut and open, one hand then the other, and the koi swims a lap.
-- **IdleTank:** he looks down at the tank in his chest, taps the glass twice with one finger (the koi
-  darts at each tap), traces the fish round the glass with his fingertip, then straightens.
-- **IdleSearch:** he goes still, holds his breath and hunches, fingers curling into claws; the bowl
-  turns in sharp doll-like ticks one way then the other, the chest following late; the koi hides.
-- The three idles start and end on the same pose, so the game can swap between them when one ends.
+- **Idle2 and Idle3:** variants of Idle, so it isn't always the same look and tilt: Idle2 looks to
+  his left and tips the bowl the other way; Idle3 looks down at the floor, then the bowl ticks up
+  and glances about. All three start and end on the same pose and stay close to it, so he can break
+  into a walk at any moment; pick one at random each time he stops.
 - **Walk:** long, deliberate heel-to-toe strides; the hips sway and turn, the chest counter-turns,
   the long arms swing loosely with the forearms trailing.
 - **Run:** a chase at 30.5 studs/s: hunched right over, the bowl tipped toward you and cocked, the
-  long arms reaching out in turn with fingers splayed and snatching shut, heavy flat footfalls that
-  jolt the chest, a flight phase between strides, the heel kicked high and the knee driven through.
+  long arms swinging big and loose with the forearms and hands dragging, the fingers in a loose
+  splayed claw, heavy flat footfalls that jolt the chest, a flight phase between strides, the heel kicked high and the knee driven through.
 
 ## Dewey (poster monster)
 

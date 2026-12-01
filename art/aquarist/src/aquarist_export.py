@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Exports the Aquarist's animations for Roblox:
-- Aquarist_<Action>.fbx: one per animation (Idle, IdleTank, IdleSearch, Walk, Run), with the rig and meshes
+- Aquarist_<Action>.fbx: one per animation (Idle, Idle2, Idle3, Walk, Run), with the rig and meshes
   (textures aren't in the .blend, so none are embedded: the model you already imported has them)
 - Aquarist_Roblox.blend: the .blend with every action, for exporting with a Roblox plugin
 
@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "shared")))
 from anim_core import FBX_KW  # noqa: E402
 
 RIG = "Aquarist_Rig"
-NAMES = ("Idle", "IdleTank", "IdleSearch", "Walk", "Run")
+NAMES = ("Idle", "Idle2", "Idle3", "Walk", "Run")
 
 
 def main(blend, out):

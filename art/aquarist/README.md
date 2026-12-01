@@ -12,7 +12,7 @@ extra idles. Your Kill action is in the file untouched.
 | File | What it is |
 |---|---|
 | `aquarist.blend` | Your model and rig, with the new animations (and your Kill) |
-| `export/Aquarist_Idle.fbx`, `_IdleTank.fbx`, `_IdleSearch.fbx`, `_Walk.fbx`, `_Run.fbx` | One animation each, for the Animation Editor's FBX import |
+| `export/Aquarist_Idle.fbx`, `_Idle2.fbx`, `_Idle3.fbx`, `_Walk.fbx`, `_Run.fbx` | One animation each, for the Animation Editor's FBX import |
 | `export/Aquarist_Roblox.blend` | The same as `aquarist.blend`, for exporting the actions with your plugin |
 | `src/aquarist_animate.py`, `src/aquarist_export.py` | The scripts that make them |
 
@@ -36,16 +36,15 @@ about when he moves, and the ribs rattle on every footfall.
 | Action | Length | Feel |
 |---|---|---|
 | `Idle` | 144 frames (6 s) | Standing tall with his weight on one leg, shifting it to the other and back. Two slow breaths that open the ribcage. He looks slowly to his right, then the bowl jerks over into a sudden doll-like tilt, the mask slipping a little; he holds it, then eases back. His long fingers ripple shut and open, little finger first, one hand then the other. The koi swims a lap of the tank |
-| `IdleTank` | 168 frames (7 s) | He tips the bowl down to look at the tank in his chest, lifts his right hand and taps the glass twice with one long finger; the koi darts away at each tap. He follows it round the glass with his fingertip, head tilting after it, then lowers his hand and straightens |
-| `IdleSearch` | 132 frames (5.5 s) | He goes still and holds his breath, sinking a little into a hunch, arms drawn forward, fingers curling into claws. The bowl turns in sharp doll-like ticks, a little further each time, one way and then the other, his chest following it slowly and late; his fingers twitch at each tick. The koi bolts behind the weed and hides. Then he lets the breath go, turns back to the front and settles |
+| `Idle2` | 144 frames (6 s) | A variant of `Idle`: the same stance, breathing and fingers, but he looks slowly to his left instead, and the bowl tips over the other way, a little sooner and a little less; his weight goes over to the right leg earlier, and the left hand's fingers ripple first |
+| `Idle3` | 144 frames (6 s) | A variant of `Idle`: he keeps his weight on the left leg and looks down at the floor in front of him, the bowl tipping over a little; then it ticks back up and glances right, then left, and settles. The right hand curls and opens slowly, and later the left index finger taps twice against the thumb |
 | `Walk` | 26 frames (1.08 s) | Long, deliberate strides, heel to toe. The hips sway over the planted foot and turn with the stride, the chest turns against them. The long arms swing loosely, the forearm and hand trailing the upper arm. The bowl stays level and steady |
-| `Run` | 14 frames (0.58 s) | A chase, flat out. He runs hunched right over, the bowl tipped toward you and cocked to one side, staring you down while the body pounds along under it. The long arms reach out in front in turn, the forearm whipping out straight at full reach, the fingers splayed wide and snatching shut as if grabbing at you, then folding back. Long strides with the body in the air between them, the heel kicked up high behind and the knee driven through; each foot comes down flat and heavy, and the chest jolts forward with it |
+| `Run` | 14 frames (0.58 s) | A chase, flat out. He runs hunched right over, the bowl tipped toward you and cocked to one side, staring you down while the body pounds along under it. The long arms hang a little out from his sides and swing big and loose from the shoulder, the forearms and hands dragging behind the swing, the fingers held in a loose, splayed claw. Long strides with the body in the air between them, the heel kicked up high behind and the knee driven through; each foot comes down flat and heavy, and the chest jolts forward with it |
 
-**The three idles share their first and last frame** (the same pose, exactly), so the game can
-play `Idle` on a loop and every so often play `IdleTank` or `IdleSearch` once instead, switching
-when one ends, with no pop. For example: when `Idle`'s track loops (`track.DidLoop`), pick at
-random; play a variation with `Looped = false` and go back to `Idle` on its `Stopped` event.
-`IdleSearch` also suits a beat where he's lost the player.
+**The three idles are variants of one idle.** They share their first and last frame (the same
+pose, exactly), and none strays far from it, so he can break into a walk at any moment without
+it looking odd. Pick one at random each time he stops, so it isn't always the same look and the
+same tilt; or loop one and switch to another when its track loops (`track.DidLoop`).
 
 ### What was wrong with the old ones
 
