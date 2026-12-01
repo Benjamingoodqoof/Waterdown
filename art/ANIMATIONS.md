@@ -4,13 +4,16 @@ Every animation made for the monsters, in one place: what each one is, how long 
 it loops, the files, and what the game has to do with it. More detail lives in each monster's
 README and in [KILLS.md](KILLS.md) (the kills, with the Studio code).
 
-Everything is 30 fps.
+Everything is 30 fps, except the Aquarist (24 fps, as his file is).
 
 ## At a glance
 
 | Monster | Animation | Frames | Seconds | Loops | File |
 |---|---|---|---|---|---|
-| Dewey (poster monster, floor 1) | Idle | 120 | 4.0 | yes | `poster_monster/export/PosterMonster_Idle.fbx` |
+| The Aquarist (floor 1, replaces Dewey) | Idle | 144 | 6.0 | yes | `aquarist/export/Aquarist_Idle.fbx` |
+| | Walk | 26 | 1.08 | yes | `Aquarist_Walk.fbx` |
+| | Run | 14 | 0.58 | yes | `Aquarist_Run.fbx` |
+| Dewey (poster monster, replaced by the Aquarist) | Idle | 120 | 4.0 | yes | `poster_monster/export/PosterMonster_Idle.fbx` |
 | | Walk | 34 | 1.13 | yes | `PosterMonster_Walk.fbx` |
 | | Run | 20 | 0.67 | yes | `PosterMonster_Run.fbx` |
 | | Kill: Neck snap | 100 | 3.3 | no | `PosterMonster_Kill.fbx` + `PosterMonster_Kill_Victim.blend` |
@@ -38,7 +41,7 @@ Everything is 30 fps.
 | | Kill: Neck grab and stab | 120 | 4.0 | no | `Receiver_Kill.fbx` + `Receiver_Kill_Victim.blend` |
 
 Every action is also in each monster's `export/<Monster>_Roblox.blend` on its rig
-(`PosterMonster_Rig`, `StandIn_Rig`, `Stack_Rig`, `Litterling_Rig`, `Receiver_Rig`), so you can
+(`Aquarist_Rig`, `PosterMonster_Rig`, `StandIn_Rig`, `Stack_Rig`, `Litterling_Rig`, `Receiver_Rig`), so you can
 export them yourself with your plugin.
 
 ## General rules for the monster animations
@@ -63,11 +66,28 @@ The feet are matched to these ground speeds. At any other WalkSpeed, scale the t
 
 | Monster | Walk (studs/s) | Run (studs/s) |
 |---|---|---|
+| Aquarist | 6.9 | 30.5 |
 | Dewey | 3.7 | 11.1 |
 | CRT Man | 3.3 | 14.1 |
 | Stack | 3.2 | 12.2 |
 | Litterling | 1.7 | 8.2 |
 | Receiver | 4.3 (average; it comes in bursts) | 15.6 |
+
+## The Aquarist
+
+A tall jointed doll with a fishbowl head and a koi tank in his chest. The model, rig and Kill are
+the user's own; these three were reworked. The body moves with weight, but the bowl is carried
+level, like something full of water: the head holds its angle in the world while the body bobs,
+leans and twists under it, so his gaze stays locked ahead. The koi sloshes about in the tank and
+the ribs rattle on each footfall. See [aquarist/README.md](aquarist/README.md).
+
+- **Idle:** weight on one leg, then the other. Two breaths open the ribcage. A slow look to his
+  right, then a sudden doll-like tilt of the bowl (the mask slips a little), held, and back.
+  The fingers ripple shut and open, one hand then the other, and the koi swims a lap.
+- **Walk:** long, deliberate heel-to-toe strides; the hips sway and turn, the chest counter-turns,
+  the long arms swing loosely with the forearms trailing.
+- **Run:** a flat-out sprint at 30.5 studs/s: a hard lean, a flight phase between strides, the heel
+  kicked high and the knee driven through, arms pumping with clawed hands, the bowl level on top.
 
 ## Dewey (poster monster)
 
