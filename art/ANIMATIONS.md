@@ -11,6 +11,8 @@ Everything is 30 fps, except the Aquarist (24 fps, as his file is).
 | Monster | Animation | Frames | Seconds | Loops | File |
 |---|---|---|---|---|---|
 | The Aquarist (floor 1, replaces Dewey) | Idle | 144 | 6.0 | yes | `aquarist/export/Aquarist_Idle.fbx` |
+| | IdleTank | 168 | 7.0 | yes | `Aquarist_IdleTank.fbx` |
+| | IdleSearch | 132 | 5.5 | yes | `Aquarist_IdleSearch.fbx` |
 | | Walk | 26 | 1.08 | yes | `Aquarist_Walk.fbx` |
 | | Run | 14 | 0.58 | yes | `Aquarist_Run.fbx` |
 | Dewey (poster monster, replaced by the Aquarist) | Idle | 120 | 4.0 | yes | `poster_monster/export/PosterMonster_Idle.fbx` |
@@ -84,10 +86,16 @@ the ribs rattle on each footfall. See [aquarist/README.md](aquarist/README.md).
 - **Idle:** weight on one leg, then the other. Two breaths open the ribcage. A slow look to his
   right, then a sudden doll-like tilt of the bowl (the mask slips a little), held, and back.
   The fingers ripple shut and open, one hand then the other, and the koi swims a lap.
+- **IdleTank:** he looks down at the tank in his chest, taps the glass twice with one finger (the koi
+  darts at each tap), traces the fish round the glass with his fingertip, then straightens.
+- **IdleSearch:** he goes still, holds his breath and hunches, fingers curling into claws; the bowl
+  turns in sharp doll-like ticks one way then the other, the chest following late; the koi hides.
+- The three idles start and end on the same pose, so the game can swap between them when one ends.
 - **Walk:** long, deliberate heel-to-toe strides; the hips sway and turn, the chest counter-turns,
   the long arms swing loosely with the forearms trailing.
-- **Run:** a flat-out sprint at 30.5 studs/s: a hard lean, a flight phase between strides, the heel
-  kicked high and the knee driven through, arms pumping with clawed hands, the bowl level on top.
+- **Run:** a chase at 30.5 studs/s: hunched right over, the bowl tipped toward you and cocked, the
+  long arms reaching out in turn with fingers splayed and snatching shut, heavy flat footfalls that
+  jolt the chest, a flight phase between strides, the heel kicked high and the knee driven through.
 
 ## Dewey (poster monster)
 
