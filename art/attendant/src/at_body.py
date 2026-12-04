@@ -29,14 +29,14 @@ TORSO = Prof([
     (5.48, 0.30, 0.21, 0.22, 0.00, 2.1),
     (5.72, 0.265, 0.205, 0.21, 0.00, 2.0),     # the waist: as narrow as the concept's corset
     (5.95, 0.345, 0.30, 0.25, 0.01, 2.0),
-    (6.20, 0.525, 0.46, 0.33, 0.03, 2.05),
-    (6.45, 0.65, 0.52, 0.40, 0.05, 2.1),       # a round, deep chest pushing forward, fullest around the second
-    (6.70, 0.74, 0.50, 0.51, 0.065, 2.1),      # button row, and a rounded, hunched upper back; the sides fill out
-    (6.92, 0.84, 0.45, 0.54, 0.065, 2.2),      # under the arm so the chest runs into the sleeve without a notch
-    (7.06, 0.90, 0.40, 0.51, 0.05, 2.4),       # broad, square shoulders: a near-level shoulder line from the
-    (7.16, 0.90, 0.35, 0.44, 0.03, 2.4),       # collar out to the epaulettes, rounding over into the sleeve heads
-    (7.24, 0.84, 0.30, 0.355, 0.0, 2.3),
-    (7.30, 0.70, 0.25, 0.28, -0.035, 2.2),
+    (6.20, 0.51, 0.44, 0.32, 0.03, 2.05),
+    (6.45, 0.625, 0.49, 0.385, 0.05, 2.1),     # a lean chest pushing forward, fullest around the second button
+    (6.70, 0.71, 0.465, 0.485, 0.065, 2.15),   # row, and a rounded, hunched upper back; the sides fill out under
+    (6.92, 0.81, 0.42, 0.51, 0.065, 2.25),     # the arm so the chest runs into the sleeve without a notch
+    (7.06, 0.88, 0.375, 0.485, 0.05, 2.5),     # broad, square shoulders: a near-level shoulder line from the
+    (7.16, 0.885, 0.33, 0.42, 0.03, 2.5),      # collar out to the epaulettes, turning down over the sleeve heads
+    (7.24, 0.83, 0.285, 0.34, 0.0, 2.35),
+    (7.30, 0.69, 0.24, 0.27, -0.035, 2.2),
     (7.34, 0.44, 0.21, 0.22, -0.06, 2.0),
 ])
 
@@ -99,10 +99,10 @@ W_H0, W_H1 = 5.79, 6.56
 # closing the window in a point under the arm, and the bottom closes in a point at the waist.
 # Measured on the concept: from the front the white bodice runs out to about 0.7 of the half-width, so each window
 # shows only as a slim curved sliver at the side; it wraps round under the arm and closes at about 6.45.
-WIN_XF = Prof([(5.79, 0.22), (5.90, 0.225), (6.00, 0.25), (6.10, 0.29), (6.20, 0.345), (6.30, 0.44),
-               (6.38, 0.55), (6.45, 0.66), (6.56, 0.74)])
-WIN_XB = Prof([(5.79, 0.25), (6.00, 0.27), (6.20, 0.29), (6.30, 0.36), (6.40, 0.45), (6.47, 0.57),
-               (6.52, 0.66), (6.56, 0.74)])
+WIN_XF = Prof([(5.79, 0.22), (5.90, 0.225), (6.00, 0.25), (6.10, 0.283), (6.20, 0.335), (6.30, 0.425),
+               (6.38, 0.53), (6.45, 0.635), (6.56, 0.71)])
+WIN_XB = Prof([(5.79, 0.25), (6.00, 0.27), (6.20, 0.282), (6.30, 0.348), (6.40, 0.434), (6.47, 0.549),
+               (6.52, 0.635), (6.56, 0.71)])
 
 
 def win_g(h, back=False):
@@ -206,10 +206,17 @@ def sleeve_cones(side):
         lat = (lat - ax * lat.dot(ax)).normalized()
         q = 0.5 * (rd[i] / rl[i] + rd[i + 1] / rl[i + 1])
         out.append(RoundCone(tuple(a_), tuple(b_), rd[i], rd[i + 1], squash=(tuple(lat), q)))
-    # the sleeve head: a big round ball capping the arm under the end of the shoulder, as in the concept
+    # the sleeve head: a sculpted deltoid capping the arm under the end of the shoulder. It is drawn out along
+    # the arm (not a ball), fullest at the top and tapering into the upper sleeve, as in the concept
     B = all_bones()
-    S = Vector(B[("Left" if side > 0 else "Right") + "UpperArm"][0])
-    out.append(Ellipsoid(tuple(S + Vector((0.075 * side, -0.06, 0.08))), (0.25, 0.255, 0.27)))
+    sd = "Left" if side > 0 else "Right"
+    S, E = Vector(B[sd + "UpperArm"][0]), Vector(B[sd + "UpperArm"][1])
+    ax = (E - S).normalized()
+    lat = Vector((side, 0, 0))
+    lat = (lat - ax * lat.dot(ax)).normalized()
+    dep = ax.cross(lat).normalized()
+    R = np.array([tuple(lat), tuple(dep), tuple(ax)]).T
+    out.append(Ellipsoid(tuple(S + Vector((0.095 * side, -0.05, 0.012)) + ax * 0.02), (0.207, 0.218, 0.31), R))
     return out
 
 
@@ -235,7 +242,7 @@ def _grid_axes(f):
 
 
 def build_jacket_shell():
-    vs = 0.011
+    vs = 0.0095
     lo, hi = (-1.42, -0.66, H(5.22)), (1.42, 0.80, H(7.44))
     ft = Field(lo, hi, vs)
     xs, ys, zs = _grid_axes(ft)
@@ -249,7 +256,7 @@ def build_jacket_shell():
         for c in sleeve_cones(side):
             fa.add(c)
     Fa = fa.F
-    K = (0.26 * _ssn(6.50, 7.00, zs - FLOOR))[None, None, :].astype(np.float32)
+    K = (0.20 * _ssn(6.50, 7.00, zs - FLOOR))[None, None, :].astype(np.float32)
     hm = np.maximum(K - np.abs(Ft - Fa), 0) / np.maximum(K, 1e-6)
     F = np.minimum(Ft, Fa) - hm * hm * K * 0.25
     # the side windows: cut through the shell down to the lime body (0.84 of the torso), torso only
@@ -273,7 +280,7 @@ def build_jacket_shell():
         rad = np.linalg.norm(v - np.outer(v @ ax, ax), axis=1)
         well = (rad < 0.23) & (torso_F(C) < -0.012) & (v @ ax > -0.12)
         return ["lining" if l_ else ("black" if w_ else "white") for l_, w_ in zip(lin, well)]
-    ob = sdf_object("p_jacket", ft, cells, tris=7600, relax=5)
+    ob = sdf_object("p_jacket", ft, cells, tris=8500, relax=7)
     # weights: torso chain, plus the sleeve chain where the surface belongs to a sleeve (blended over the
     # shoulder seam), so the shoulder rounds and stretches instead of tearing
     T = bone_table()
@@ -442,7 +449,7 @@ def build_epaulettes(objs):
     pieces = []
     for side in (1, -1):
         b = Rigid()
-        xs = np.linspace(0.46, 1.06, 14)
+        xs = np.linspace(0.46, 1.01, 14)
         zs = []
         for x in xs:
             hit = surface_hit(objs, x * side, EP_Y)
@@ -794,11 +801,11 @@ def build_legs():
 # dy from the ankle (negative = toward the toe): (half-width, bottom of the upper, top of the upper)
 # A chunky, glossy loafer as in the concept: a full, rounded toe box that stands up off the floor, a vamp
 # rising steeply to the instep, a heel raised on a dark block, and a little shorter than before
-SHOE = Prof([(-0.95, 0.060, 0.080, 0.180), (-0.925, 0.112, 0.072, 0.232), (-0.88, 0.150, 0.066, 0.272),
-             (-0.79, 0.178, 0.064, 0.310), (-0.66, 0.192, 0.066, 0.344), (-0.52, 0.197, 0.070, 0.378),
-             (-0.38, 0.192, 0.078, 0.414), (-0.24, 0.181, 0.090, 0.446), (-0.08, 0.168, 0.106, 0.462),
-             (0.06, 0.158, 0.118, 0.456), (0.18, 0.150, 0.126, 0.434), (0.27, 0.138, 0.130, 0.404),
-             (0.33, 0.115, 0.130, 0.372), (0.365, 0.075, 0.130, 0.338)])
+SHOE = Prof([(-0.95, 0.050, 0.080, 0.172), (-0.925, 0.098, 0.072, 0.224), (-0.88, 0.134, 0.066, 0.264),
+             (-0.79, 0.160, 0.064, 0.302), (-0.66, 0.175, 0.066, 0.336), (-0.52, 0.180, 0.070, 0.370),
+             (-0.38, 0.176, 0.078, 0.408), (-0.24, 0.167, 0.090, 0.441), (-0.08, 0.156, 0.106, 0.458),
+             (0.06, 0.147, 0.118, 0.452), (0.18, 0.140, 0.126, 0.431), (0.27, 0.129, 0.130, 0.402),
+             (0.33, 0.108, 0.130, 0.371), (0.365, 0.070, 0.130, 0.338)])
 SHOE_YS = [0.365, 0.35, 0.33, 0.29, 0.24, 0.18, 0.12, 0.06, 0.0, -0.06, -0.12, -0.165, -0.20, -0.245, -0.29, -0.34,
            -0.40, -0.46, -0.52, -0.59, -0.66, -0.73, -0.79, -0.845, -0.89, -0.925, -0.95]
 SHOE_P = 2.7
@@ -812,7 +819,7 @@ def build_shoes():
     pieces = []
     for side in (1, -1):
         b = Rigid()
-        x0, y0 = 0.19 * side, 0.04
+        x0, y0 = 0.185 * side, 0.04
         splay = math.radians(9.0) * side       # toes turned out, as in the concept's front view
         ax = Vector((math.cos(splay), math.sin(splay), 0))
         fw = Vector((math.sin(splay), -math.cos(splay), 0))      # toward the toe

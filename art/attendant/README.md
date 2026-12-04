@@ -5,8 +5,12 @@ porcelain-white double-breasted uniform with lime piping and gold buttons. His h
 chrome-and-glass neck, behind a white pod mask with a deep black slit. Four glass leaves cup the bulb, and he wears
 a white pillbox cap. His hands are huge porcelain claws.
 
-The model was first built in another chat. This pass refines it against the concept (`concept/attendant_concept.png`),
-using the blueprint sheet only as a guide.
+The model was first built in another chat. Two passes here refine it against the concept
+(`concept/attendant_concept.png`), using the blueprint sheet only as a guide.
+
+![turnaround](renders/turnaround.png)
+
+Front, 3/4, side and back, orthographic.
 
 ![concept vs model](renders/concept_vs_model.png)
 
@@ -14,18 +18,61 @@ Concept on top, model below, at the same height (8.6 studs to the top of the cap
 
 ![before and after](renders/before_after.png)
 
-The model as it came in (top) and after this pass (bottom).
+The model as it came in (top) and as it is now (bottom).
 
-## What was off, and what changed
+## Second pass: sleeker and cleaner
+
+This pass keeps the first pass's structure. The head, mask, neck, waist, proportions, rig and shoe design are
+unchanged. It slims and sharpens the swollen parts, so the model reads as a deliberate sculpt rather than inflated
+geometry.
+
+![first pass vs second pass](renders/pass2_before_after.png)
+
+![second pass details](renders/pass2_details.png)
+
+First pass on top of each pair, second pass below: shoulders, hands, shoes.
+
+- **Shoulders.**
+  - *Before:* the sleeve head was a near-round ball (about 0.50 x 0.51 x 0.54 studs) that swelled up past the
+    shoulder line.
+  - *Now:* it's a deltoid, an egg shape drawn out along the upper arm (about 0.41 across and 0.62 long). It caps
+    the top of the arm and tapers into the sleeve. It blends into the chest more tightly, so a faint groove
+    separates shoulder from chest instead of one swollen mass.
+  - *Still broad:* the deltoid sits a little further out, so the shoulders keep their width: half-width at
+    shoulder height went from 1.17 to 1.15 studs (the concept's is about 1.18).
+  - *Epaulettes:* 0.05 studs shorter, to sit on the new shoulder.
+- **Upper torso.** The chest and upper back are a few percent slimmer:
+  - chest half-width 0.74 to 0.71 studs;
+  - chest depth in front 0.50 to 0.465;
+  - back 0.51 to 0.485;
+  - the row under the arms 0.84 to 0.81.
+
+  The waist is unchanged, so the taper is as strong as before. The lime glass side windows narrow with the
+  chest.
+- **Hands.** Same bones, so the hands and claws are just as long.
+  - *Palm:* thinner front to back and a little narrower at the knuckles. The heel of the hand and the tendon
+    ridges are leaner.
+  - *Fingers:* about 7% thinner at the base, and they taper steadily from the knuckle instead of staying even for
+    two thirds of their length. They draw out into finer needle claws.
+  - *Joints:* the finger joints are long, bony swellings along the digit instead of round balls, and the
+    knuckles stay defined, so the hands are slimmer without being simplified.
+- **Shoes.** The same loafer design (toe box, high vamp, arched sole, block heel), about 9% narrower at the
+  widest point (half-width 0.197 to 0.180 studs). The toe is a touch lower and finer, and the shoes sit slightly
+  closer together.
+- **Surface.** The jacket and hands are sampled more finely, with more triangles and more surface relaxing,
+  so the shoulders, chest and fingers are smooth and even. The jacket went from 7,600 to 8,500 triangles and
+  each hand from 4,600 to 4,900.
+
+## First pass: what was off, and what changed
 
 - **Arms and shoulders.**
   - *Before:* each sleeve swelled into a big ball behind the shoulder, and the arm hung from the back of the
     body.
   - *Now:* the shoulders are broad and square like the concept's. A near-level shoulder line runs from the collar
-    out to the epaulettes, then rounds over into a big round sleeve head. The arm hangs from under the end of the
-    shoulder and overlaps the torso's back half instead of sitting behind it. From the front it angles out to the
-    elbow and wrist as in the concept. The upper arm is slimmer. The epaulettes are wider and thicker, and lie on
-    the shoulder with their gold studs at the outer end.
+    out to the epaulettes, then rounds over into the sleeve head (a round ball in the first pass, a deltoid since
+    the second). The arm hangs from under the end of the shoulder and overlaps the torso's back half instead of
+    sitting behind it. From the front it angles out to the elbow and wrist as in the concept. The upper arm is
+    slimmer. The epaulettes are wider and thicker, and lie on the shoulder with their gold studs at the outer end.
 - **Torso.** A deeper chest pushing forward and a rounded upper back, as in the concept's profile. The upper torso
   keeps its slight 3° forward lean.
 - **Hands.**
@@ -79,14 +126,14 @@ neck, knees and shoes deform cleanly.
 |---|---|---|
 | Head (mask, slit, cap, leaf rims) | 9,476 | SurfaceAppearance: palette ColorMap, RoughnessMap, MetalnessMap |
 | Glass (bulb, leaves, neck tube, torso core) | 6,544 | No texture: Material Glass, a dense olive-lime Color (about `#7DA51E`), Transparency about 0.2 |
-| Torso (the jacket shell with both upper sleeves, and the collar) | 8,784 | Palette atlas |
-| Trim (piping, buttons, emblem, name bar, epaulettes, the chrome neck) | 8,894 | Palette atlas |
+| Torso (the jacket shell with both upper sleeves, and the collar) | 9,684 | Palette atlas |
+| Trim (piping, buttons, emblem, name bar, epaulettes, the chrome neck) | 9,120 | Palette atlas |
 | CoatTails | 8,636 | Palette atlas |
 | Arms (forearms, elbow rings, cuffs) | 5,208 | Palette atlas |
-| Hands | 9,200 | Palette atlas |
+| Hands | 9,800 | Palette atlas |
 | Legs (the trousers and lime stripes) | 9,448 | Palette atlas |
-| Shoes | 9,284 | Palette atlas |
-| **Total** | **75,474** | |
+| Shoes | 9,264 | Palette atlas |
+| **Total** | **77,180** | |
 
 Every part is under 10k triangles, and every vertex has at most 4 bone weights. Every vertex is weighted, and the
 weights are normalised.

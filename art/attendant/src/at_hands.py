@@ -30,14 +30,17 @@ def _digit(f, A, pts, r0, joints=(1, 2), per=5, k_root=0.04):
     tot = L[-1]
 
     def rad(s):
-        # bony and nearly even for the first two thirds, then the last third draws out into a long claw
+        # slender and steadily tapering from the knuckle, then the last segment draws out into a long, sharp claw
         u = s / tot
-        return max(0.0035, r0 * (1.0 - 0.30 * u) * (1.0 - u ** 3.2) ** 0.75)
+        return max(0.0022, r0 * (1.0 - 0.42 * u) * (1.0 - u ** 2.6) ** 0.85)
     for i in range(len(c) - 1):
-        f.add(RoundCone(A(c[i]), A(c[i + 1]), rad(L[i]), rad(L[i + 1])), k=k_root if i == 0 else 0.006)
+        f.add(RoundCone(A(c[i]), A(c[i + 1]), rad(L[i]), rad(L[i + 1])), k=k_root if i == 0 else 0.005)
     for j in joints:
+        # bony knuckles: a slight swelling, longer along the digit than across it
         s = L[j * per]
-        f.add(Ellipsoid(A(c[j * per]), (rad(s) * 1.13,) * 3), k=0.014)
+        a_ = A(c[j * per])
+        dj = A(c[j * per + 1]) - A(c[j * per - 1])
+        f.add(RoundCone(a_ - dj * 0.55, a_ + dj * 0.55, rad(s) * 1.12, rad(s) * 1.12), k=0.014)
 
 
 def build_hands():
@@ -52,21 +55,21 @@ def build_hands():
         pts = [Vector(B[k][0]) for k in names] + [Vector(B[k][1]) for k in names] + [Wv - dv * 0.28]
         lo = np.min(np.array([tuple(p) for p in pts]), axis=0) - 0.13
         hi = np.max(np.array([tuple(p) for p in pts]), axis=0) + 0.13
-        f = Field(lo, hi, 0.0082)
+        f = Field(lo, hi, 0.0072)
         A = lambda v: np.array(tuple(v))
-        # wrist (runs up inside the cuff) and a big, long palm, flattened front to back
-        f.add(RoundCone(A(Wv - dv * 0.26), A(Wv + dv * 0.08), 0.13, 0.15, squash=(A(nv), 1.3)))
-        f.add(RoundCone(A(Wv + dv * 0.06), A(Kv - dv * 0.04), 0.168, 0.228, squash=(A(nv), 1.6)), k=0.09)
-        # the heel of the hand under the thumb, so the palm has some meat
-        f.add(Ellipsoid(A(Wv + dv * 0.22 + tsv * 0.08 + nv * 0.03), (0.118, 0.118, 0.118)), k=0.07)
+        # wrist (runs up inside the cuff) and a big, long, thin palm, flattened front to back
+        f.add(RoundCone(A(Wv - dv * 0.26), A(Wv + dv * 0.08), 0.125, 0.14, squash=(A(nv), 1.4)))
+        f.add(RoundCone(A(Wv + dv * 0.06), A(Kv - dv * 0.04), 0.158, 0.212, squash=(A(nv), 1.85)), k=0.08)
+        # the heel of the hand under the thumb, lean, so the palm has a little meat but stays bony
+        f.add(Ellipsoid(A(Wv + dv * 0.22 + tsv * 0.08 + nv * 0.03), (0.098, 0.104, 0.090)), k=0.06)
         for fname, sc in (("Index", 1.0), ("Middle", 1.05), ("Ring", 0.98), ("Pinky", 0.88)):
             fp = [Vector(B[f"{sd}{fname}1"][0])] + [Vector(B[f"{sd}{fname}{i}"][1]) for i in (1, 2, 3)]
             # tendon ridge on the back of the hand, wrist to knuckle
-            f.add(RoundCone(A(Wv + dv * 0.14 + (fp[0] - Kv) * 0.3 - nv * 0.045), A(fp[0] - nv * 0.025), 0.034, 0.046), k=0.05)
-            f.add(Ellipsoid(A(fp[0] - nv * 0.012), (0.070 * sc, 0.070 * sc, 0.070 * sc)), k=0.035)
-            _digit(f, A, fp, 0.084 * sc)
+            f.add(RoundCone(A(Wv + dv * 0.14 + (fp[0] - Kv) * 0.3 - nv * 0.040), A(fp[0] - nv * 0.022), 0.028, 0.040), k=0.045)
+            f.add(Ellipsoid(A(fp[0] - nv * 0.014), (0.068 * sc, 0.068 * sc, 0.068 * sc)), k=0.028)
+            _digit(f, A, fp, 0.078 * sc)
         tp = [Vector(B[f"{sd}Thumb1"][0])] + [Vector(B[f"{sd}Thumb{i}"][1]) for i in (1, 2, 3)]
-        f.add(RoundCone(A(Wv + dv * 0.15 + tsv * 0.05), A(tp[0]), 0.082, 0.074), k=0.07)
-        _digit(f, A, tp, 0.082)
-        pieces.append((sdf_object("p_hand_" + sd[0], f, "hand", tris=4600), "Hands", ("hand", side)))
+        f.add(RoundCone(A(Wv + dv * 0.15 + tsv * 0.05), A(tp[0]), 0.076, 0.068), k=0.06)
+        _digit(f, A, tp, 0.076)
+        pieces.append((sdf_object("p_hand_" + sd[0], f, "hand", tris=4900, relax=8), "Hands", ("hand", side)))
     return pieces
