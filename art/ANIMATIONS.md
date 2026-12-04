@@ -36,6 +36,7 @@ Everything is 30 fps, except the Aquarist (24 fps, as his file is).
 | | Walk | 16 | 0.53 | yes | `Litterling_Walk.fbx` |
 | | Run | 8 | 0.27 | yes | `Litterling_Run.fbx` |
 | The Attendant (floor 3, the eco hotel) | Idle | 180 | 6.0 | yes | `attendant/export/Attendant_Idle.fbx` |
+| | Walk | 48 | 1.6 | yes | `Attendant_Walk.fbx` |
 | The Receiver (floor 4) | Idle | 120 | 4.0 | yes | `receiver/export/Receiver_Idle.fbx` |
 | | Walk | 36 | 1.2 | yes | `Receiver_Walk.fbx` |
 | | Run | 20 | 0.67 | yes | `Receiver_Run.fbx` |
@@ -76,6 +77,7 @@ The feet are matched to these ground speeds. At any other WalkSpeed, scale the t
 | Stack | 3.2 | 12.2 |
 | Litterling | 1.7 | 8.2 |
 | Receiver | 4.3 (average; it comes in bursts) | 15.6 |
+| Attendant | 3.33 | (no run yet) |
 
 ## The Aquarist
 
@@ -181,20 +183,27 @@ higher ones later.
 
 ## The Attendant
 
-A very tall hotel attendant in a porcelain-white uniform. See [attendant/README.md](attendant/README.md).
+A very tall hotel attendant in a porcelain-white uniform, a predator keeping up a professional front. In every
+animation:
+- he's upright with his chest up and shoulders square, but hinged forward at the hips and leaning in;
+- his neck is pushed forward with his head held level, locked on whoever is in front of him.
 
-- **Idle** (6 s): what he plays whenever he stands still, so it's an even loop with no one-off moment in it.
-  - **The stance:** a predator keeping up a professional front, never the bind pose.
-    - Upright, chest up and shoulders square, but hinged forward at the hips and leaning in.
-    - The neck pushed forward with the head held level, looking ahead.
-    - Soft knees, with the right foot back.
-    - The arms carried forward with the claws fanned and half-hooked.
-  - **The movement:**
-    - His torso swells once, slowly and slightly. It's controlled, not a human breath.
-    - The head stays locked on, and the shoulders and hands stay put.
-    - His claws flex, one hand then the other.
-- **Root motion:** `LowerTorso` holds the hips' slight sink and the swell (a few hundredths of a stud). The feet
-  stay planted.
+Nothing plays from the bind pose. See [attendant/README.md](attendant/README.md).
+
+- **Idle** (6 s): what he plays whenever he stands still, an even loop with no one-off moment in it.
+  - **The stance:** soft knees and the right foot back, with the arms carried forward and the claws fanned and
+    half-hooked.
+  - **Breathing:** he swells twice, slowly, his chest, shoulders, arms and head all moving with it. It's
+    controlled, not a heaving human breath.
+  - **Claws:** they flex one hand after the other.
+- **Walk** (1.6 s, 3.33 studs/s): long, measured strides.
+  - **Feet:** heel strike with a nearly straight leg, a roll over the stiff shoe's toe, and no foot sliding.
+  - **Turn:** subtle. The pelvis turns and dips with each step and the shoulders turn against it. The head stays
+    level and locked ahead.
+  - **Arms:** a restrained swing. The hands hang loose and trail it at the wrist, and the claws trail it further,
+    curling as the arm comes forward and opening as it goes back.
+- **Root motion:** `LowerTorso` carries the hips' rise and fall and their slight sideways shift. The feet stay
+  planted.
 
 ## The Receiver
 

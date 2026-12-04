@@ -22,7 +22,7 @@ The model as it came in (top) and as it is now (bottom).
 
 ## Animations
 
-One so far, the Idle. It's keyed into `Attendant.blend` and exported to `export/` (see Files). It is 30 fps, in
+So far the Idle and the Walk. They're keyed into `Attendant.blend` and exported to `export/` (see Files). It is 30 fps, in
 place, loops seamlessly (the last frame equals the first) and uses plain rotation keys, plus location keys on
 `LowerTorso`. The list of every monster's animations is in [ANIMATIONS.md](../ANIMATIONS.md).
 
@@ -49,14 +49,50 @@ What he plays whenever he stands still between moves, so it's an even loop with 
 
 | Time | What moves |
 |---|---|
-| Whole loop | His torso swells once, slowly and slightly (the chest lifts under 1° and the hips rise 0.006 studs), and settles. It's controlled, not a human breath. The head keeps its angle in the world, and the hands and feet stay exactly where they are |
+| Whole loop | He swells twice, slowly (3 s each): the chest lifts 2.4°, the hips rise 0.016 studs, and the arms and head ride part of it. It's controlled, not a heaving human breath. The feet stay planted |
 | 0.1-3.4 s | His left claws flex: the fingers hook in one after another, little finger first, about 36° more from knuckle to tip. They hold, then ease back open. The thumb and wrist close a little with them |
 | 3.1-6.4 s | His right claws do the same (the last of it runs into the start of the next loop) |
 
-- **Shoulders and hands stay put.** Over the whole loop the shoulders move at most 0.018 studs, the elbows
-  0.006, and the wrists not at all. The head moves 0.025 studs, only with the torso swell.
+- **His whole body breathes.** At the top of each swell:
+  - the head moves 0.10 studs;
+  - the shoulders 0.05;
+  - the hands 0.03, so they never move on their own while the rest of him is still.
 - **Clean:** no part passes through another at any frame (arms, hands, coat, legs).
 - In Studio, play it at priority `Idle` and let it loop.
+
+### Walk (48 frames, 1.6 s, loops)
+
+![Walk key frames](renders/walk_keyframes.png)
+
+Long, measured strides: two steps in 1.6 s, each foot travelling 3.2 studs while it's down. That's **3.33 studs/s**:
+at any other WalkSpeed, play it with `track:AdjustSpeed(humanoid.WalkSpeed / 3.33)`. He keeps the idle's carriage:
+- the hips hinged and the chest leaning in;
+- the neck forward and the head level;
+- the claws half-hooked.
+
+- **Feet.**
+  - Each foot lands on its heel with the leg nearly straight (about 9° at the knee) and rolls flat.
+  - It peels off over the toe of its stiff loafer. The shoe rolls on its actual sole, so it never sinks into the
+    floor.
+  - Its foot travels back at exactly the ground speed while it's down, and comes in to land at that speed, so
+    nothing slides.
+  - The swinging knee folds to about 65° and the toe clears the floor by about 0.19 studs as it passes the
+    standing leg.
+- **Hips.** They rise and fall 0.18 studs per step, exactly as much as the legs need to reach the floor (worked
+  out from the legs, then smoothed), so the knees never lock or overreach.
+- **Counter-rotation, subtle.**
+  - The pelvis turns 5° with each step (the leading leg's hip forward) and dips 2° toward the swinging leg,
+    shifting a little over the standing foot.
+  - The chest turns back against it, so the shoulders turn 3° the other way, and stay level.
+- **Head.** The neck and head take all of that back, so the head stays level and looking straight ahead; it only
+  rises and falls with the step.
+- **Arms.** A restrained swing, 7° each way from the shoulder, each arm coming forward with the opposite leg, a
+  touch late. The elbow bends a little more as it comes forward, later still.
+- **Hands and claws.** They hang loose and follow the arm:
+  - the hand trails the swing at the wrist (9°);
+  - the claws trail it further still, joint by joint, so they curl as the arm comes forward and open out as it
+    goes back.
+- **Clean:** no part passes through another at any of the 48 frames, and the loop joins exactly.
 
 ## Fourth pass: angular hands and the last trim joins
 
@@ -220,7 +256,7 @@ neck, knees and shoes deform cleanly.
 |---|---|
 | `Attendant.blend` | The rigged model with its animations (the `Idle` action on `Attendant_Rig`). 1 Blender unit = 1 stud, he faces -Y, and the floor is at z = -4.3 (hips at the origin). Scene at 30 fps |
 | `export/Attendant.fbx` | The rigged model in its rest pose, with the palette textures embedded, for importing into Studio |
-| `export/Attendant_Idle.fbx` | The Idle, to import with the Animation Editor (rig and meshes, no textures) |
+| `export/Attendant_Idle.fbx`, `export/Attendant_Walk.fbx` | The animations, to import with the Animation Editor (rig and meshes, no textures) |
 | `export/Attendant.glb` | The model with every animation |
 | `export/Attendant_Roblox.blend` | The .blend with every action and its textures packed, for exporting with a Roblox plugin |
 | `textures/attendant_palette_*.png` | One 256 px palette atlas (4 x 4 colour cells: color, roughness, metalness) for every opaque part. Each face sits in one cell, so colours break exactly on mesh edges. `_coat.png` is a Blender-only clearcoat mask |
@@ -286,7 +322,8 @@ textures in `textures/`. So always run `at_animate.py` after it, then `at_export
 - The animations are in `at_animate.py`, one function per action, built on the shared `anim_core.py`. The idle
   stance is the `POSE` table (hips, chest, neck and head angles, where the feet and wrists go, which way the hands
   and palms face, the claws' half-hook and fan). The arms and legs reach those points by IK, then everything is
-  keyed as plain rotations. The claw flex's timing and angles are in `claws`.
+  keyed as plain rotations. The claw flex's timing and angles are in `claws`. The walk is the `WALK` table (stride,
+  timing, foot roll, the pelvis's turn, dip and sway, the arm swing and how late the hand and claws trail it).
 - The shapes are plain tables you can edit:
   - torso: `TORSO` in `at_body.py`
   - coat: `SKIRT`
