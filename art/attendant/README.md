@@ -303,7 +303,9 @@ Extra bones:
 
 The forward lean is baked into the rest pose, so the rig has no pose offsets. The upper sleeves and sleeve heads are
 part of the jacket surface. Their weights blend from the torso to the arm across the shoulder, so the shoulder
-stretches instead of tearing. The shoes are rigid to the feet.
+stretches instead of tearing. Each trouser vertex follows the leg it is nearer to, so the legs separate cleanly
+when they swing apart instead of webbing across the inseam. The two sides only blend at the seat. The hem follows
+the shin, not the foot, so it doesn't fold when the ankle bends. The shoes are rigid to the feet.
 
 ## Rebuilding
 

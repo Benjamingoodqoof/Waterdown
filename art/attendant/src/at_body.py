@@ -901,16 +901,24 @@ def build_legs():
     ob = sdf_object("p_trousers", f, "white", tris=7400, relax=5)
     T = bone_table()
     groups = {}
+    # which leg each vertex belongs to: the nearer trouser leg, not the side of x = 0 it's on (the inner shins
+    # nearly touch, and splitting by x left them part-bound to the other leg, so they webbed across when the legs
+    # parted). Only up in the seat, where the legs run together, are the two blended.
+    co = np.array([v.co[:] for v in ob.data.vertices])
+    near = leg_F(co, -1) - leg_F(co, 1)                  # > 0: nearer the left leg
+    hgt = co[:, 2] - FLOOR
+    width = 0.002 + 0.06 * np.clip((hgt - 3.75) / 0.55, 0.0, 1.0)
     for v in ob.data.vertices:
         p = v.co
         ws = {}
         for side in (1, -1):
             sd = "Left" if side > 0 else "Right"
-            wl = ss(-0.05, 0.05, p.x) if side > 0 else 1.0 - ss(-0.05, 0.05, p.x)
+            left = ss(-width[v.index], width[v.index], near[v.index])
+            wl = left if side > 0 else 1.0 - left
             if wl < 1e-4:
                 continue
-            cw = chain_w(p, ["LowerTorso", sd + "UpperLeg", sd + "LowerLeg", sd + "Foot"], T,
-                         {"UpperLeg": 0.18, "LowerLeg": 0.14, "Foot": 0.06})
+            # no Foot: the cloth hangs from the shin, so the hem doesn't get dragged about when the foot pitches
+            cw = chain_w(p, ["LowerTorso", sd + "UpperLeg", sd + "LowerLeg"], T, {"UpperLeg": 0.18, "LowerLeg": 0.14})
             for g, x in cw.items():
                 ws[g] = ws.get(g, 0.0) + x * wl
         for g, x in ws.items():

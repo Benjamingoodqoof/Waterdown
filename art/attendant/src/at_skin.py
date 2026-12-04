@@ -86,7 +86,7 @@ def spec_fn(spec, T):
         c = [sd + "LowerArm", sd + "Hand"] + [f"{sd}{f}{i}" for f in FINGERS for i in (1, 2, 3)]
         bw = {"Hand": 0.06, "LowerArm": 0.06, "finger": 0.035}
     elif kind == "leg":
-        c, bw = ["LowerTorso", sd + "UpperLeg", sd + "LowerLeg", sd + "Foot"], {"UpperLeg": 0.18, "LowerLeg": 0.14, "Foot": 0.06}
+        c, bw = ["LowerTorso", sd + "UpperLeg", sd + "LowerLeg"], {"UpperLeg": 0.18, "LowerLeg": 0.14}
     elif kind == "leaf":
         c, bw = ["Head", sd.replace("Left", "LeafLeft").replace("Right", "LeafRight")], {"default": 0.15}
     else:
