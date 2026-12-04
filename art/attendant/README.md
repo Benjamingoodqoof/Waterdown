@@ -33,10 +33,11 @@ side and in perspective.
   - *Claws:* straight needles that hook slightly toward the palm near the point.
   - *Back of the hand:* flatter. The metacarpals fan from the wrist and end in the knuckles, with shallow valleys
     between them. The round knuckle balls are gone.
-  - *Thumb:* built the same way, and posed like the concept's:
-    - its first bone runs inside the palm, and it leaves the hand a little under halfway to the knuckles;
-    - its thick second bone angles out toward the leg at about 40 degrees;
-    - the long claw turns down beside the fingers, hooking in toward them.
+  - *Thumb:* built the same way, and posed as one smooth arc, like a relaxed thumb:
+    - it leaves the palm on the thumb side, angled out toward the leg at about 40 degrees;
+    - each bone turns a little further down than the one before, with no sharp turn;
+    - the claw carries on the same curve, and its point hooks in toward the fingers. It used to point straight
+      down from a thumb that pointed out sideways.
 - **Trim.** The last loose ends are joined.
   - *Waist:* the coat's front-edge piping starts at the bottom front corner of his right window's frame, so the edge
     runs continuously from the window down the coat. It used to start on its own just below.

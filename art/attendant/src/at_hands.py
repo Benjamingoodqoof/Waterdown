@@ -59,6 +59,6 @@ def build_hands():
         web_n = (tp[2] - tp[1]).cross(dv).normalized()
         f.add(RoundCone(A(Wv + dv * 0.20 + tsv * 0.05 + nv * 0.02), A(tp[1].lerp(tp[2], 0.45)), 0.100, 0.068,
                         squash=(A(web_n), 1.7)), k=0.06)
-        _digit(f, A, tp, 0.100, nv, taper=(0.90, 0.74), k_root=0.05, hook=0.05)
+        _digit(f, A, tp, 0.100, nv, taper=(0.90, 0.74), k_root=0.05, hook=-0.06)
         pieces.append((sdf_object("p_hand_" + sd[0], f, "hand", tris=4950, relax=4), "Hands", ("hand", side)))
     return pieces

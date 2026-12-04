@@ -105,13 +105,16 @@ def finger_points():
         "Ring": _finger(K - ts * 0.058 + up * 0.02 + n * 0.005, (0.50, 0.43, 0.52), -7, (11, 24, 36), n, ts, d),
         "Pinky": _finger(K - ts * 0.165 + up * 0.07 + n * 0.005, (0.43, 0.38, 0.45), -16, (12, 25, 38), n, ts, d),
     }
-    # the thumb, as in the concept: its first bone runs inside the palm on the thumb side, it leaves the hand a
-    # little under halfway to the knuckles (where the web is), its thick second bone angles out toward the leg at
-    # about 40 deg, and the long claw turns down beside the fingers, its point hooking in toward them
-    t0 = W + d * 0.18 + ts * 0.08 + n * 0.03
-    t1 = W + d * 0.40 + ts * 0.17 + n * 0.09
-    t2 = t1 + (d * 0.66 + n * 0.72 + ts * 0.10).normalized() * 0.32
-    t3 = t2 + (d * 0.95 + n * 0.03 - ts * 0.22).normalized() * 0.48
+    # the thumb: one smooth arc, like a relaxed thumb. It leaves the palm on the thumb side angled out toward the leg
+    # and curls steadily back toward the fingers, each bone turning a little more down than the one before (no sharp
+    # turn), so the claw carries on the same curve and its point hooks in toward the fingers
+    def tdir(deg, s_):
+        a_ = math.radians(deg)
+        return (d * math.cos(a_) + n * math.sin(a_) + ts * s_).normalized()
+    t0 = W + d * 0.16 + ts * 0.08 + n * 0.02
+    t1 = t0 + tdir(38, 0.15) * 0.26
+    t2 = t1 + tdir(22, 0.05) * 0.30
+    t3 = t2 + tdir(6, -0.12) * 0.46
     fingers["Thumb"] = [tuple(p) for p in (t0, t1, t2, t3)]
     return fingers
 
