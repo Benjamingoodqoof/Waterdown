@@ -284,18 +284,13 @@ def build_jacket_shell():
     ft.F = F.astype(np.float32)
     ft.sub(neck_well(), k=0.012)
     JACKET["field"] = ft
-    c0, A, fwd = collar_frame()
 
     def cells(C):
         # the window lining runs right up to the window's edge, so its edge lies under the frame's piping
         W = window_W(C)
         lin = (W < -0.004) & (torso_F(C) < 0.0)
-        # the neck well is dark only below the collar's sunk base, out of sight behind the collar
-        v = C - np.array(tuple(c0))
-        ax = np.array(tuple(A))
-        rad = np.linalg.norm(v - np.outer(v @ ax, ax), axis=1)
-        well = (rad < 0.23) & (torso_F(C) < -0.012) & (v @ ax > -0.22) & (v @ ax < -0.03)
-        return ["lining" if l_ else ("black" if w_ else "white") for l_, w_ in zip(lin, well)]
+        # the neck well stays white: its own depth shades it, with no jagged colour edge to show inside the collar
+        return ["lining" if l_ else "white" for l_ in lin]
     ob = sdf_object("p_jacket", ft, cells, tris=8500, relax=7)
     # weights: torso chain, plus the sleeve chain where the surface belongs to a sleeve (blended over the
     # shoulder seam), so the shoulder rounds and stretches instead of tearing
