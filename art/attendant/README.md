@@ -20,6 +20,34 @@ Concept on top, model below, at the same height (8.6 studs to the top of the cap
 
 The model as it came in (top) and as it is now (bottom).
 
+## Animations
+
+One so far, the Idle. It's keyed into `Attendant.blend` and exported to `export/` (see Files). It is 30 fps, in
+place, loops seamlessly (the last frame equals the first) and uses plain rotation keys only. The list of every
+monster's animations is in [ANIMATIONS.md](../ANIMATIONS.md).
+
+### Idle (240 frames, 8 s, loops)
+
+![Idle key frames](renders/idle_keyframes.png)
+
+Standing still, he should almost look like a decorative statue, patiently waiting for someone. Nothing sways and he
+doesn't breathe. Small, slow movements come one at a time, with complete stillness between them, when every bone
+holds exactly still:
+
+| Time | What moves |
+|---|---|
+| 0.0-0.6 s | Nothing |
+| 0.6-3.5 s | The claws of his left hand slowly curl, little finger first, about 33° from knuckle to tip. The thumb closes a little toward them and the wrist flexes a touch. They hold and relax. Meanwhile his chest settles forward by under a degree and back |
+| 3.5-4.7 s | Nothing |
+| 4.7-7.3 s | His head tilts over to his right, about 12° (8° at the head and 4° at the neck), with a faint settle as it arrives. It holds, then comes back upright. Meanwhile his right hand's claws curl and relax |
+| 7.3-8.0 s | Nothing, then the loop starts again on the same still pose |
+
+- **The shoulders stay put.** While the chest settles, the upper arms are counter-rotated so they keep hanging
+  exactly as they do at rest. The shoulders, elbows and wrists move at most 0.014 studs in the whole loop.
+- **No root motion.** `LowerTorso` and everything below it have no movement at all.
+- **The longest still stretches** are 1.1 s (3.5-4.7 s) and 1.3 s (7.3 s into the next loop's 0.6 s).
+- In Studio, play it at priority `Idle` and let it loop.
+
 ## Fourth pass: angular hands and the last trim joins
 
 ![third pass vs fourth pass](renders/pass4_before_after.png)
@@ -180,7 +208,11 @@ neck, knees and shoes deform cleanly.
 
 | Path | What it is |
 |---|---|
-| `Attendant.blend` | The rigged model. 1 Blender unit = 1 stud, he faces -Y, and the floor is at z = -4.3 (hips at the origin). Scene at 24 fps, no actions yet |
+| `Attendant.blend` | The rigged model with its animations (the `Idle` action on `Attendant_Rig`). 1 Blender unit = 1 stud, he faces -Y, and the floor is at z = -4.3 (hips at the origin). Scene at 30 fps |
+| `export/Attendant.fbx` | The rigged model in its rest pose, with the palette textures embedded, for importing into Studio |
+| `export/Attendant_Idle.fbx` | The Idle, to import with the Animation Editor (rig and meshes, no textures) |
+| `export/Attendant.glb` | The model with every animation |
+| `export/Attendant_Roblox.blend` | The .blend with every action and its textures packed, for exporting with a Roblox plugin |
 | `textures/attendant_palette_*.png` | One 256 px palette atlas (4 x 4 colour cells: color, roughness, metalness) for every opaque part. Each face sits in one cell, so colours break exactly on mesh edges. `_coat.png` is a Blender-only clearcoat mask |
 | `concept/attendant_concept.png` | The concept turnaround |
 | `renders/` | The stills above |
@@ -190,7 +222,7 @@ neck, knees and shoes deform cleanly.
 
 | MeshPart | Triangles | Roblox setup |
 |---|---|---|
-| Head (mask, slit, cap, leaf rims) | 9,476 | SurfaceAppearance: palette ColorMap, RoughnessMap, MetalnessMap |
+| HeadShell (mask, slit, cap, leaf rims) | 9,476 | SurfaceAppearance: palette ColorMap, RoughnessMap, MetalnessMap |
 | Glass (bulb, leaves, neck tube, torso core) | 6,544 | No texture: Material Glass, a dense olive-lime Color (about `#7DA51E`), Transparency about 0.2 |
 | Torso (the jacket shell with both upper sleeves, and the collar) | 9,903 | Palette atlas |
 | Trim (piping, buttons, emblem, name bar, epaulettes, the chrome neck) | 9,796 | Palette atlas |
@@ -203,6 +235,11 @@ neck, knees and shoes deform cleanly.
 
 Every part is under 10k triangles, and every vertex has at most 4 bone weights. Every vertex is weighted, and the
 weights are normalised.
+
+The head's MeshPart is called `HeadShell`, not `Head`. Roblox matches animation tracks to parts and bones by name, so
+a part named `Head` would take the `Head` bone's track, and the head would stay frozen while the rest moved. The
+build stops with an error if a mesh is ever named like a bone. If you imported the earlier model with a `Head` part,
+re-import `export/Attendant.fbx` before using the animations.
 
 ## Rig (`Attendant_Rig`, 52 bones, 50 deforming)
 
@@ -228,11 +265,16 @@ The scripts run on Blender's Python module (`pip install bpy`):
 
 ```
 python3 src/build.py            # writes Attendant.blend next to src/; or pass another path
+python3 src/at_animate.py       # keys the animations into Attendant.blend
+python3 src/at_export.py        # writes export/ from Attendant.blend
 ```
 
-This rebuilds the file from scratch in about 20 seconds. It also rewrites the palette textures in `textures/`.
+`build.py` rebuilds the file from scratch, without any actions, in about 30 seconds. It also rewrites the palette
+textures in `textures/`. So always run `at_animate.py` after it, then `at_export.py`.
 
 - `build.py` loads the modules in order through `at_build.py`.
+- The animations are in `at_animate.py`, one function per action, built on the shared `anim_core.py`. The Idle's
+  timing is set by a few `env(...)` calls (start frame, ease in, hold, ease out), and the curl angles are in `claws`.
 - The shapes are plain tables you can edit:
   - torso: `TORSO` in `at_body.py`
   - coat: `SKIRT`

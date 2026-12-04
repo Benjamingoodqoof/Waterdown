@@ -217,7 +217,7 @@ def build_head():
     for ang, L in ((0, 0.125), (42, 0.10), (-42, 0.10)):
         D = Quaternion(F, math.radians(ang)) @ A
         leaf3d(c, P, D, F, L, 0.034, cell="lime")
-    pieces.append((_new("p_cap", c), "Head", "head"))
+    pieces.append((_new("p_cap", c), "HeadShell", "head"))
 
     # ---------------------------------------------------------------- the pod mask (SDF), split by the slit
     lo = (-0.42, HEAD_Y - 0.72, HH(7.08))
@@ -243,13 +243,13 @@ def build_head():
     f.sub(bulb_sdf)
     f.cut(Plane((0, HEAD_Y - 0.02, 0), (0, 1, 0), lo, hi), k=0.03)
     f.sub(Func(lambda P: np.abs(P[:, 0]) - slit_w(P), (-0.09, lo[1], lo[2]), (0.09, hi[1], hi[2])), k=0.022)
-    pieces.append((sdf_object("p_mask", f, "white", tris=4200, relax=3), "Head", "mask"))
+    pieces.append((sdf_object("p_mask", f, "white", tris=4200, relax=3), "HeadShell", "mask"))
     # the dark inside of the slit: a black wedge set deep behind the mask's front, filling the channel to the bulb
     f = Field(lo, hi, 0.0085)
     pod(f, shrink=0.065)
     f.inter(Func(lambda P: np.abs(P[:, 0]) - (slit_w(P) + 0.012), lo, hi))
     f.sub(bulb_sdf)
-    pieces.append((sdf_object("p_slit", f, "black", tris=900), "Head", "head"))
+    pieces.append((sdf_object("p_slit", f, "black", tris=900), "HeadShell", "head"))
 
     # ---------------------------------------------------------------- glass leaves with lime rims
     # a calyx of four: on each side a big outer leaf and a smaller inner one. Each rises from under the bulb just
@@ -302,5 +302,5 @@ def build_head():
             tube(rim, edge, 0.020, n=5, cell="lime", step=0.06)
             tube(rim, [lp(t, 0, th(t, 0) + 0.002) for t in ts_[1:-2]], 0.010, n=5, cell="lime")
         pieces.append((_new("p_leaf_" + ("L" if side > 0 else "R"), gl, "glass"), "Glass", ("leaf", side)))
-        pieces.append((_new("p_leafrim_" + ("L" if side > 0 else "R"), rim), "Head", ("leaf", side)))
+        pieces.append((_new("p_leafrim_" + ("L" if side > 0 else "R"), rim), "HeadShell", ("leaf", side)))
     return pieces

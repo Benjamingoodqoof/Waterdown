@@ -35,6 +35,7 @@ Everything is 30 fps, except the Aquarist (24 fps, as his file is).
 | The Litter: litterling | Idle | 120 | 4.0 | yes | `litter/export/Litterling_Idle.fbx` |
 | | Walk | 16 | 0.53 | yes | `Litterling_Walk.fbx` |
 | | Run | 8 | 0.27 | yes | `Litterling_Run.fbx` |
+| The Attendant (floor 3, the eco hotel) | Idle | 240 | 8.0 | yes | `attendant/export/Attendant_Idle.fbx` |
 | The Receiver (floor 4) | Idle | 120 | 4.0 | yes | `receiver/export/Receiver_Idle.fbx` |
 | | Walk | 36 | 1.2 | yes | `Receiver_Walk.fbx` |
 | | Run | 20 | 0.67 | yes | `Receiver_Run.fbx` |
@@ -43,7 +44,8 @@ Everything is 30 fps, except the Aquarist (24 fps, as his file is).
 | | Kill: Neck grab and stab | 120 | 4.0 | no | `Receiver_Kill.fbx` + `Receiver_Kill_Victim.blend` |
 
 Every action is also in each monster's `export/<Monster>_Roblox.blend` on its rig
-(`Aquarist_Rig`, `PosterMonster_Rig`, `StandIn_Rig`, `Stack_Rig`, `Litterling_Rig`, `Receiver_Rig`), so you can
+(`Aquarist_Rig`, `PosterMonster_Rig`, `StandIn_Rig`, `Stack_Rig`, `Litterling_Rig`, `Attendant_Rig`,
+`Receiver_Rig`), so you can
 export them yourself with your plugin.
 
 ## General rules for the monster animations
@@ -176,6 +178,20 @@ higher ones later.
   skinned to that creature only, so they can leave the body cleanly.
 - **Litterling rig:** `Root` → `HumanoidRootNode` (static) → `Body`. Always import litterling
   animations onto the current model; the old model's animations leave the body frozen.
+
+## The Attendant
+
+A very tall hotel attendant in a porcelain-white uniform. Standing still, he should almost look
+like a decorative statue, patiently waiting for someone: never tired, never unsteady. See
+[attendant/README.md](attendant/README.md).
+
+- **Idle** (8 s): nothing sways and he doesn't breathe. Small, slow movements come one at a time,
+  with complete stillness between them (every bone holds exactly still for 0.6 to 1.2 s at a
+  time). His left hand's claws slowly curl, little finger first, hold and relax, while his chest
+  settles forward by under a degree and back. Then his head tilts over to his right, bending a
+  little at the neck, holds, and comes back upright, while his right hand's claws curl and relax.
+  The shoulders don't move.
+- **No root motion:** `LowerTorso` has no keys at all in the Idle.
 
 ## The Receiver
 

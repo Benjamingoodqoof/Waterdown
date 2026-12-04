@@ -2,7 +2,8 @@
 
     python3 build.py OUT.blend        (see build.py; needs `pip install bpy`)
 
-Roblox parts (each a skinned MeshPart under 10k triangles): Head, Glass, Torso, CoatTails, Arms, Hands, Legs, Shoes.
+Roblox parts (each a skinned MeshPart under 10k triangles): HeadShell, Glass, Torso, Trim, CoatTails, Arms, Hands, Legs,
+Shoes.
 """
 import os
 
@@ -13,7 +14,9 @@ for _m in ("at_common", "at_shapes", "at_sdf", "at_geo", "at_rig", "at_look", "a
            "at_skin", "at_review", "at_sheet"):
     exec(open(os.path.join(SRC, _m + ".py"), encoding="utf8").read())
 
-PART_ORDER = ["Head", "Glass", "Torso", "Trim", "CoatTails", "Arms", "Hands", "Legs", "Shoes"]
+# the head's opaque part is HeadShell, not Head: Roblox matches animation tracks to parts and bones by name, and a mesh
+# named like the Head bone would take that bone's track (and whatever is skinned to the bone would freeze)
+PART_ORDER = ["HeadShell", "Glass", "Torso", "Trim", "CoatTails", "Arms", "Hands", "Legs", "Shoes"]
 
 
 def clear_scene():
@@ -116,6 +119,9 @@ def build_all():
         bind(ob, rig_ob)
         stats[part] = tri_count(ob)
     apply_lean(rig_ob, [bpy.data.objects[p] for p in PART_ORDER if bpy.data.objects.get(p)])
+    clash = {b.name for b in rig_ob.data.bones} & set(stats)
+    if clash:
+        raise ValueError(f"meshes named like bones (rename them): {sorted(clash)}")
     stats["total"] = sum(stats.values())
     bad = {p: unweighted(bpy.data.objects[p]) for p in PART_ORDER if bpy.data.objects.get(p)}
     print("SKIN unweighted verts per part:", bad)
