@@ -5,7 +5,7 @@ porcelain-white double-breasted uniform with lime piping and gold buttons. His h
 chrome-and-glass neck, behind a white pod mask with a deep black slit. Four glass leaves cup the bulb, and he wears
 a white pillbox cap. His hands are huge porcelain claws.
 
-The model was first built in another chat. Three passes here refine it against the concept
+The model was first built in another chat. Four passes here refine it against the concept
 (`concept/attendant_concept.png`), using the blueprint sheet only as a guide.
 
 ![turnaround](renders/turnaround.png)
@@ -19,6 +19,34 @@ Concept on top, model below, at the same height (8.6 studs to the top of the cap
 ![before and after](renders/before_after.png)
 
 The model as it came in (top) and as it is now (bottom).
+
+## Fourth pass: angular hands and the last trim joins
+
+![third pass vs fourth pass](renders/pass4_before_after.png)
+
+Third pass on top of each pair, fourth pass below. The views are the waist corner, the collar's front, the
+epaulette's tip, the epaulette from above, the back of the shoulder, and the hand from the front, in 3/4, from the
+side and in perspective.
+
+- **Hands.** Resculpted to be bony and angular like the concept's, instead of soft and lumpy.
+  - *Fingers:* each bone is a straight, tapered segment, and the joints show as crisp bends, not round swellings.
+  - *Claws:* straight needles that hook slightly toward the palm near the point.
+  - *Back of the hand:* flatter. The metacarpals fan from the wrist and end in the knuckles, with shallow valleys
+    between them. The round knuckle balls are gone.
+  - *Thumb:* built the same way, and posed like the concept's:
+    - its first bone runs inside the palm, and it leaves the hand a little under halfway to the knuckles;
+    - its thick second bone angles out toward the leg at about 40 degrees;
+    - the long claw turns down beside the fingers, hooking in toward them.
+- **Trim.** The last loose ends are joined.
+  - *Waist:* the coat's front-edge piping starts at the bottom front corner of his right window's frame, so the edge
+    runs continuously from the window down the coat. It used to start on its own just below.
+  - *Collar:* the piping down his right front edge ends where the collar meets the chest, and the double-breasted
+    front edge starts from that same point. One line now runs from the V across the chest. They used to end and
+    start separately.
+  - *Epaulettes:* the piping runs round the foot of each board, where it meets the jacket, including round the
+    rounded outer tip. It used to run along the top edge and dip under the tip.
+  - *Armhole seams:* each runs from the epaulette's foot down the front of the arm to the side window, then up the
+    back of the arm to the epaulette again, ending in its piping at both ends. It used to tunnel under the board.
 
 ## Third pass: the thumb, the shoulders and joined-up trim
 
@@ -115,7 +143,7 @@ First pass on top of each pair, second pass below: shoulders, hands, shoes.
 - **Hands.**
   - *Before:* the fingers fanned out like a rake.
   - *Now:* the palm faces the thigh. The fingers are gently spread, hook in toward the palm and draw out into long
-    claws. The thumb hangs beside them instead of sticking out sideways (reshaped again in the third pass), and the
+    claws. The thumb hangs beside them instead of sticking out sideways (reshaped again in the third and fourth passes), and the
     knuckles and digits are a little fuller.
 - **Coat and hips.** The coat tails flare like the concept's peplum: about ±0.75 studs at the hem corners, with
   the front points angling forward. The back tails stand a little off the seat and hang lower.
@@ -163,14 +191,14 @@ neck, knees and shoes deform cleanly.
 |---|---|---|
 | Head (mask, slit, cap, leaf rims) | 9,476 | SurfaceAppearance: palette ColorMap, RoughnessMap, MetalnessMap |
 | Glass (bulb, leaves, neck tube, torso core) | 6,544 | No texture: Material Glass, a dense olive-lime Color (about `#7DA51E`), Transparency about 0.2 |
-| Torso (the jacket shell with both upper sleeves, and the collar) | 9,915 | Palette atlas |
-| Trim (piping, buttons, emblem, name bar, epaulettes, the chrome neck) | 9,812 | Palette atlas |
-| CoatTails | 8,636 | Palette atlas |
+| Torso (the jacket shell with both upper sleeves, and the collar) | 9,903 | Palette atlas |
+| Trim (piping, buttons, emblem, name bar, epaulettes, the chrome neck) | 9,796 | Palette atlas |
+| CoatTails | 8,936 | Palette atlas |
 | Arms (forearms, elbow rings, cuffs) | 5,208 | Palette atlas |
-| Hands | 9,800 | Palette atlas |
+| Hands | 9,900 | Palette atlas |
 | Legs (the trousers and lime stripes) | 9,448 | Palette atlas |
 | Shoes | 9,264 | Palette atlas |
-| **Total** | **78,103** | |
+| **Total** | **78,475** | |
 
 Every part is under 10k triangles, and every vertex has at most 4 bone weights. Every vertex is weighted, and the
 weights are normalised.

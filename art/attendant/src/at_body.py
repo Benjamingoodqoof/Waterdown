@@ -370,8 +370,9 @@ def build_torso():
     pieces.append((build_jacket_shell(), "Torso", "pre"))
 
     # ---- trim on the jacket: one connected piping network. Each side window is framed; its top point is where the
-    # armhole seam (a loop round the arm, under the epaulette) comes down; the back yoke ends on the armhole seams;
-    # the double-breasted front edge runs from the collar's front edge and merges into his right window's frame.
+    # armhole seam (from the epaulette's foot round the arm and back) comes down; the back yoke ends on the armhole
+    # seams; the double-breasted front edge runs from the collar's front edge and merges into his right window's
+    # frame, and the coat's front edge carries on down from the frame's bottom corner.
     t = Rigid()
     lift = lambda ph, h, d=0.009: torso_pt(ph, h) + torso_nrm(ph, h) * d
     hs_w = np.linspace(W_H0, W_H1, 40)
@@ -392,12 +393,25 @@ def build_torso():
                 ang = (-gb + (gf + gb) * fr_) if side > 0 else (math.pi + gb - (gf + gb) * fr_)
                 rib.append(torso_pt(ang, h, 1.0 - 0.075 * math.sin(math.pi * u) ** 0.5))
             tube(t, rib, 0.012, n=5, cell="lime")
-        # the armhole seam, a closed loop starting and ending at the window's top point
+        # the armhole seam: from the foot of the epaulette down the front of the arm to the window's top point, then
+        # up the back of the arm to the epaulette again; both ends run into the piping round the epaulette's foot
         sl, fr, bk = armhole_seam(side)
         seams[side] = (fr, bk)
         pts = snap(catmull_closed(sl, 3), iters=12)
         pts[0] = lift(fe(W_H1), W_H1)
-        tube(t, pts, 0.021, n=6, closed=True, cell="lime", step=0.04)
+        ins = [i for i, p in enumerate(pts) if ep_inside(p, side)]
+        ia, ib = min(ins), max(ins)
+        foot = ep_base_loop(side)
+
+        def to_foot(p_out, p_in):
+            lo_, hi_ = 0.0, 1.0           # the crossing of the board's outline, then the nearest point of its piping
+            for _ in range(24):
+                m_ = (lo_ + hi_) * 0.5
+                lo_, hi_ = (lo_, m_) if ep_inside(p_out.lerp(p_in, m_), side) else (m_, hi_)
+            c_ = p_out.lerp(p_in, lo_)
+            return min(foot, key=lambda q: (q.x - c_.x) ** 2 + (q.y - c_.y) ** 2)
+        path = [to_foot(pts[ib + 1], pts[ib])] + pts[ib + 1:] + pts[:ia] + [to_foot(pts[ia - 1], pts[ia])]
+        tube(t, path, 0.021, n=6, cell="lime", step=0.04)
     # back yoke: an arch across the shoulder blades, from one armhole seam to the other
     H_YE, RISE = 6.84, 0.28
     e = _at_h(seams[1][1], H_YE)
@@ -405,6 +419,8 @@ def build_torso():
     xs = np.linspace(-x_e, x_e, 31)
     tube(t, snap([on_back(x, H_YE + RISE * (1 - (x / x_e) ** 2))[0] for x in xs], iters=12), 0.022, n=6, cell="lime")
     JACKET["flap_end"] = (lift(math.pi - win_g(6.32), 6.32))
+    h_c = W_H0 + 0.07 * (W_H1 - W_H0)            # the window's front edge turns into its bottom here
+    JACKET["corner_R"] = lift(math.pi - win_g(h_c), h_c)
     # buttons: two columns of four, converging to the waist
     for h, dx in ((6.55, 0.245), (6.27, 0.175), (6.00, 0.13), (5.81, 0.115)):
         for s in (1, -1):
@@ -463,18 +479,30 @@ def build_torso():
         rings_grid(c, strip, "white", closed=False, ref=front - mid)
     mid = lambda p, q: (p + q) * 0.5
     i0 = ts.index(0.0)
-    # piping: up his left front edge (where the double-breasted edge comes in), round the top, down his right
-    # front edge and into the jacket
+    # where his right front edge runs into the chest: the edge's piping ends there, and the double-breasted front
+    # edge starts from the same point
+    fj = JACKET["field"]
+    edge = lambda tt: mid(cpt(tt, M, False), cpt(tt, M, True))
+    lo_, hi_ = ts[0], 0.0
+    for _ in range(30):
+        m_ = (lo_ + hi_) * 0.5
+        if fj.sample(np.array([tuple(edge(m_))]))[0] < 0:
+            lo_ = m_
+        else:
+            hi_ = m_
+    Pc = edge(hi_)
+    # piping: up his left front edge from the foot of the V, round the top, and down his right front edge to the chest
     path = [mid(outer[i][0], inner[i][0]) for i in range(i0, len(ts))]
     path += [mid(outer[-1][j], inner[-1][j]) + Vector((0, 0, 0.008)) for j in range(1, M)]
-    path += [mid(outer[i][M], inner[i][M]) for i in range(len(ts) - 1, -1, -1)]
+    path += [mid(outer[i][M], inner[i][M]) for i in range(len(ts) - 1, i0 - 1, -1)] + [Pc]
     tube(c, path, 0.023, n=6, cell="lime", step=0.04)
     pieces.append((_new("p_collar", c), "Torso", "collar"))
-    # the double-breasted front edge, from the foot of the collar's left front edge across to his right and down
-    # into the frame of his right window
-    J = mid(outer[i0][0], inner[i0][0])
-    flap = [J] + snap([on_front(x, h)[0] for x, h in ((-0.03, 7.03), (-0.10, 6.93), (-0.25, 6.77), (-0.345, 6.66),
-                                                       (-0.378, 6.52), (-0.405, 6.40))]) + [JACKET["flap_end"]]
+    # the double-breasted front edge, carrying on from the collar's edge piping across to his right and down into the
+    # frame of his right window
+    hc_ = Pc.z - FLOOR
+    flap = [Pc] + snap([on_front(x, h)[0] for x, h in ((-0.03, 7.03), (-0.10, 6.93), (-0.25, 6.77), (-0.345, 6.66),
+                                                        (-0.378, 6.52), (-0.405, 6.40)) if h < hc_ - 0.06]) \
+        + [JACKET["flap_end"]]
     tf = Rigid()
     tube(tf, catmull(flap, 6), 0.023, n=6, cell="lime", step=0.03)
     pieces.append((_new("p_flap", tf), "Trim", "spine"))
@@ -493,6 +521,45 @@ def surface_hit(objs, x, y, z0=10.0, d=(0, 0, -1)):
 
 
 EP_Y = 0.12
+# the board's plan: stations along x (out from the collar) and its half-width front to back at each; the outer end is
+# capped with a rounded tip reaching EP_CAP further out
+EP_XS = np.linspace(0.46, 1.01, 14)
+EP_RX = [0.10, 0.135, 0.150] + [0.155] * 7 + [0.15, 0.135, 0.105, 0.06]
+EP_CAP = 0.035
+EP_OUT, EP_IN = 0.026, 0.008       # where the board meets the jacket, beyond its outer and inner end rings
+
+
+def ep_plan(side, per=3):
+    """The line round the foot of the epaulette, where it meets the jacket, as a smooth closed loop of (x, y): along
+    the front edge, round the outer tip, back along the back edge and across the inner end."""
+    xs, rx = EP_XS, EP_RX
+    arc = np.linspace(-math.pi / 2, math.pi / 2, 9)[1:-1]
+    pts = [(x, EP_Y - r) for x, r in zip(xs, rx)]
+    pts += [(xs[-1] + EP_OUT * math.cos(a), EP_Y + rx[-1] * math.sin(a)) for a in arc]
+    pts += [(x, EP_Y + r) for x, r in zip(xs[::-1], rx[::-1])]
+    pts += [(xs[0] - EP_IN * math.cos(a), EP_Y - rx[0] * math.sin(a)) for a in arc]
+    c = catmull_closed([Vector((x * side, y, 0)) for x, y in pts], per)
+    return [(v.x, v.y) for v in c]
+
+
+def ep_inside(p, side):
+    """Is p, a point on the jacket, under the epaulette (inside its footprint seen from above, and on the top of the
+    shoulder rather than further down the arm)?"""
+    x = p.x * side
+    if x < EP_XS[0] - EP_IN or x > EP_XS[-1] + EP_OUT:
+        return False
+    r = float(np.interp(min(max(x, EP_XS[0]), EP_XS[-1]), EP_XS, EP_RX))
+    if x > EP_XS[-1]:
+        r *= math.sqrt(max(0.0, 1 - ((x - EP_XS[-1]) / EP_OUT) ** 2))
+    if abs(p.y - EP_Y) >= r:
+        return False
+    z = _surface_z(p.x, p.y)
+    return z is not None and p.z > z - 0.06
+
+
+def ep_base_loop(side):
+    """The foot of the epaulette as a closed 3D loop lying on the jacket (its piping runs along it)."""
+    return [Vector((x, y, (_surface_z(x, y) or H(7.0)) + 0.005)) for x, y in ep_plan(side)]
 
 
 def _surface_z(x, y, lo=6.6, hi=7.42):
@@ -510,7 +577,7 @@ def _surface_z(x, y, lo=6.6, hi=7.42):
 
 
 def build_epaulettes(objs):
-    """Stiff shoulder boards lying on the shoulders: piped all round, two gold studs at the outer end. Each
+    """Stiff shoulder boards lying on the shoulders: piped all round their foot, two gold studs at the outer end. Each
     cross-section follows the shoulder's curve from front to back, so the board sits down on the shoulder along both
     edges instead of standing off it like a shelf; along its length it stays a little stiffer than the shoulder."""
     pieces = []
@@ -521,8 +588,7 @@ def build_epaulettes(objs):
     ws = [sgnpow(math.sin(a), 2 / 3.2) for a in angs]       # through it (bottom to top)
     for side in (1, -1):
         b = Rigid()
-        xs = np.linspace(0.46, 1.01, 14)
-        rx = [0.10, 0.135, 0.150] + [0.155] * 7 + [0.15, 0.135, 0.105, 0.06]
+        xs, rx = EP_XS, EP_RX
         vq = np.linspace(-1, 1, 9)
         Z = np.array([[(_surface_z(x * side, EP_Y + v * r) or H(7.0)) for v in vq] for x, r in zip(xs, rx)])
         zc = Z[:, 4]
@@ -537,15 +603,13 @@ def build_epaulettes(objs):
         cen = [Vector((x * side, EP_Y, line[i] + TH * 0.40)) for i, x in enumerate(xs)]
         ids = rings_grid(b, rings, "white", closed=True, centers=cen)
         for end, out in ((0, Vector((-side, 0, 0))), (-1, Vector((side, 0, 0)))):
-            c_ = cen[end] + out * (0.0 if end == 0 else 0.035)
+            c_ = cen[end] + out * (0.0 if end == 0 else EP_CAP)
             pole = b.add_v(c_)
             ring = ids[end]
             for k in range(NA):
                 b.add_f(_orient(b, [ring[k], ring[(k + 1) % NA], pole], out), uv4("white", 3))
-        # piping round the top edge of the board
-        left = [pt(i, -0.93, 0.62) for i in range(len(xs))]
-        right = [pt(i, 0.93, 0.62) for i in range(len(xs))]
-        tube(b, left + right[::-1], 0.017, n=5, closed=True, cell="lime", step=0.05)
+        # piping round the foot of the board, where it meets the jacket (the armhole seam runs into it)
+        tube(b, ep_base_loop(side), 0.018, n=5, closed=True, cell="lime", step=0.04)
         for i in (8, 11):
             P = pt(i, 0.0, 1.0)
             T = (pt(i + 1, 0.0, 1.0) - pt(i - 1, 0.0, 1.0)).normalized()
@@ -731,9 +795,10 @@ def build_skirt():
         path += [mid(outer[-1][j], inner[-1][j]) for j in range(1, len(us) - 1)]
         path += [mid(outer[i][-1], inner[i][-1]) for i in reversed(rows_b)]
         tube(b, path, SK_THICK * 0.62, n=6, cell="lime", step=0.05)
-    # the jacket's front edge carries on down the seam to where the coat opens
-    pts = [skirt_pt(seam_theta(h), h, -1, 0.008) for h in np.linspace(SK_TOP, GAP_H, 12)]
-    tube(b, pts, 0.022, n=6, cell="lime")
+    # the jacket's front edge carries on from the bottom front corner of his right window's frame, down the seam to
+    # where the coat opens
+    pts = [JACKET["corner_R"]] + [skirt_pt(seam_theta(h), h, -1, 0.008) for h in np.linspace(SK_TOP, GAP_H, 12)]
+    tube(b, catmull(pts, 3), 0.022, n=6, cell="lime")
     # half-belt on the back with two gold buttons
     def back_pt(s, h, off):
         return skirt_pt(math.pi - abs(s) * 0.75, h, 1 if s >= 0 else -1, off)

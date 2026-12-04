@@ -105,13 +105,13 @@ def finger_points():
         "Ring": _finger(K - ts * 0.058 + up * 0.02 + n * 0.005, (0.50, 0.43, 0.52), -7, (11, 24, 36), n, ts, d),
         "Pinky": _finger(K - ts * 0.165 + up * 0.07 + n * 0.005, (0.43, 0.38, 0.45), -16, (12, 25, 38), n, ts, d),
     }
-    # the thumb, as in the concept: its metacarpal runs inside the edge of the hand, it leaves the hand about 40% of
-    # the way to the knuckles (where the web is), swings out and down, then hooks back toward the fingers in a C
-    # (from the front it reads as a long "(" beside the hand, swinging toward the leg, then hooking down)
-    t0 = W + d * 0.16 + ts * 0.07 + n * 0.03
-    t1 = W + d * 0.40 + ts * 0.21 + n * 0.06
-    t2 = t1 + Vector((-0.62, -0.25, -0.74)).normalized() * 0.33       # out toward the leg and down, at about 45 deg
-    t3 = t2 + Vector((0.10, -0.08, -0.99)).normalized() * 0.45        # hooking down, the claw turning back in
+    # the thumb, as in the concept: its first bone runs inside the palm on the thumb side, it leaves the hand a
+    # little under halfway to the knuckles (where the web is), its thick second bone angles out toward the leg at
+    # about 40 deg, and the long claw turns down beside the fingers, its point hooking in toward them
+    t0 = W + d * 0.18 + ts * 0.08 + n * 0.03
+    t1 = W + d * 0.40 + ts * 0.17 + n * 0.09
+    t2 = t1 + (d * 0.66 + n * 0.72 + ts * 0.10).normalized() * 0.32
+    t3 = t2 + (d * 0.95 + n * 0.03 - ts * 0.22).normalized() * 0.48
     fingers["Thumb"] = [tuple(p) for p in (t0, t1, t2, t3)]
     return fingers
 
