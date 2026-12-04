@@ -115,6 +115,10 @@ def build_all():
             continue
         ob = join(objs, part) if len(objs) > 1 else objs[0]
         ob.name = ob.data.name = part
+        # the meshing can leave the odd duplicate triangle, which the FBX exporter warns is invalid
+        nf = len(ob.data.polygons)
+        if ob.data.validate(clean_customdata=False):
+            print(f"VALIDATE {part}: removed {nf - len(ob.data.polygons)} duplicate faces")
         limit_normalise(ob)
         bind(ob, rig_ob)
         stats[part] = tri_count(ob)

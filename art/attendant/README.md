@@ -23,29 +23,39 @@ The model as it came in (top) and as it is now (bottom).
 ## Animations
 
 One so far, the Idle. It's keyed into `Attendant.blend` and exported to `export/` (see Files). It is 30 fps, in
-place, loops seamlessly (the last frame equals the first) and uses plain rotation keys only. The list of every
-monster's animations is in [ANIMATIONS.md](../ANIMATIONS.md).
+place, loops seamlessly (the last frame equals the first) and uses plain rotation keys, plus location keys on
+`LowerTorso`. The list of every monster's animations is in [ANIMATIONS.md](../ANIMATIONS.md).
 
-### Idle (240 frames, 8 s, loops)
+No animation plays from the bind pose (arms hanging stiffly out to the sides, legs locked): each has its own pose.
 
-![Idle key frames](renders/idle_keyframes.png)
+### Idle (180 frames, 6 s, loops)
 
-Standing still, he should almost look like a decorative statue, patiently waiting for someone. Nothing sways and he
-doesn't breathe. Small, slow movements come one at a time, with complete stillness between them, when every bone
-holds exactly still:
+![Idle stance and a claw flex](renders/idle_keyframes.png)
+
+What he plays whenever he stands still between moves, so it's an even loop with no one-off moment in it.
+
+**The stance: a predator keeping up a professional front.**
+
+- **Professional:** upright, chest up and shoulders square, his back straight. His feet are neat, a little apart.
+- **Predatory:**
+  - He hinges forward at the hips (3°) and leans in from the chest (7°).
+  - His neck pushes forward, with the head tipped back against it so it stays level, looking just down and
+    ahead at whoever is in front of him.
+  - His knees are soft (about 12°), with the right foot set back and turned out, so he's ready to move.
+  - His arms are carried forward of the coat, elbows bent about 50°, wrists cocked. The claws are fanned and
+    half-hooked back toward his legs.
+
+**Over the loop:**
 
 | Time | What moves |
 |---|---|
-| 0.0-0.6 s | Nothing |
-| 0.6-3.5 s | The claws of his left hand slowly curl, little finger first, about 33° from knuckle to tip. The thumb closes a little toward them and the wrist flexes a touch. They hold and relax. Meanwhile his chest settles forward by under a degree and back |
-| 3.5-4.7 s | Nothing |
-| 4.7-7.3 s | His head tilts over to his right, about 12° (8° at the head and 4° at the neck), with a faint settle as it arrives. It holds, then comes back upright. Meanwhile his right hand's claws curl and relax |
-| 7.3-8.0 s | Nothing, then the loop starts again on the same still pose |
+| Whole loop | His torso swells once, slowly and slightly (the chest lifts under 1° and the hips rise 0.006 studs), and settles. It's controlled, not a human breath. The head keeps its angle in the world, and the hands and feet stay exactly where they are |
+| 0.1-3.4 s | His left claws flex: the fingers hook in one after another, little finger first, about 36° more from knuckle to tip. They hold, then ease back open. The thumb and wrist close a little with them |
+| 3.1-6.4 s | His right claws do the same (the last of it runs into the start of the next loop) |
 
-- **The shoulders stay put.** While the chest settles, the upper arms are counter-rotated so they keep hanging
-  exactly as they do at rest. The shoulders, elbows and wrists move at most 0.014 studs in the whole loop.
-- **No root motion.** `LowerTorso` and everything below it have no movement at all.
-- **The longest still stretches** are 1.1 s (3.5-4.7 s) and 1.3 s (7.3 s into the next loop's 0.6 s).
+- **Shoulders and hands stay put.** Over the whole loop the shoulders move at most 0.018 studs, the elbows
+  0.006, and the wrists not at all. The head moves 0.025 studs, only with the torso swell.
+- **Clean:** no part passes through another at any frame (arms, hands, coat, legs).
 - In Studio, play it at priority `Idle` and let it loop.
 
 ## Fourth pass: angular hands and the last trim joins
@@ -228,10 +238,10 @@ neck, knees and shoes deform cleanly.
 | Trim (piping, buttons, emblem, name bar, epaulettes, the chrome neck) | 9,796 | Palette atlas |
 | CoatTails | 8,936 | Palette atlas |
 | Arms (forearms, elbow rings, cuffs) | 5,208 | Palette atlas |
-| Hands | 9,900 | Palette atlas |
+| Hands | 9,885 | Palette atlas |
 | Legs (the trousers and lime stripes) | 9,448 | Palette atlas |
 | Shoes | 9,264 | Palette atlas |
-| **Total** | **78,475** | |
+| **Total** | **78,460** | |
 
 Every part is under 10k triangles, and every vertex has at most 4 bone weights. Every vertex is weighted, and the
 weights are normalised.
@@ -273,8 +283,10 @@ python3 src/at_export.py        # writes export/ from Attendant.blend
 textures in `textures/`. So always run `at_animate.py` after it, then `at_export.py`.
 
 - `build.py` loads the modules in order through `at_build.py`.
-- The animations are in `at_animate.py`, one function per action, built on the shared `anim_core.py`. The Idle's
-  timing is set by a few `env(...)` calls (start frame, ease in, hold, ease out), and the curl angles are in `claws`.
+- The animations are in `at_animate.py`, one function per action, built on the shared `anim_core.py`. The idle
+  stance is the `POSE` table (hips, chest, neck and head angles, where the feet and wrists go, which way the hands
+  and palms face, the claws' half-hook and fan). The arms and legs reach those points by IK, then everything is
+  keyed as plain rotations. The claw flex's timing and angles are in `claws`.
 - The shapes are plain tables you can edit:
   - torso: `TORSO` in `at_body.py`
   - coat: `SKIRT`

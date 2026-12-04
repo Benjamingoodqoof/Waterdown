@@ -35,7 +35,7 @@ Everything is 30 fps, except the Aquarist (24 fps, as his file is).
 | The Litter: litterling | Idle | 120 | 4.0 | yes | `litter/export/Litterling_Idle.fbx` |
 | | Walk | 16 | 0.53 | yes | `Litterling_Walk.fbx` |
 | | Run | 8 | 0.27 | yes | `Litterling_Run.fbx` |
-| The Attendant (floor 3, the eco hotel) | Idle | 240 | 8.0 | yes | `attendant/export/Attendant_Idle.fbx` |
+| The Attendant (floor 3, the eco hotel) | Idle | 180 | 6.0 | yes | `attendant/export/Attendant_Idle.fbx` |
 | The Receiver (floor 4) | Idle | 120 | 4.0 | yes | `receiver/export/Receiver_Idle.fbx` |
 | | Walk | 36 | 1.2 | yes | `Receiver_Walk.fbx` |
 | | Run | 20 | 0.67 | yes | `Receiver_Run.fbx` |
@@ -181,17 +181,20 @@ higher ones later.
 
 ## The Attendant
 
-A very tall hotel attendant in a porcelain-white uniform. Standing still, he should almost look
-like a decorative statue, patiently waiting for someone: never tired, never unsteady. See
-[attendant/README.md](attendant/README.md).
+A very tall hotel attendant in a porcelain-white uniform. See [attendant/README.md](attendant/README.md).
 
-- **Idle** (8 s): nothing sways and he doesn't breathe. Small, slow movements come one at a time,
-  with complete stillness between them (every bone holds exactly still for 0.6 to 1.2 s at a
-  time). His left hand's claws slowly curl, little finger first, hold and relax, while his chest
-  settles forward by under a degree and back. Then his head tilts over to his right, bending a
-  little at the neck, holds, and comes back upright, while his right hand's claws curl and relax.
-  The shoulders don't move.
-- **No root motion:** `LowerTorso` has no keys at all in the Idle.
+- **Idle** (6 s): what he plays whenever he stands still, so it's an even loop with no one-off moment in it.
+  - **The stance:** a predator keeping up a professional front, never the bind pose.
+    - Upright, chest up and shoulders square, but hinged forward at the hips and leaning in.
+    - The neck pushed forward with the head held level, looking ahead.
+    - Soft knees, with the right foot back.
+    - The arms carried forward with the claws fanned and half-hooked.
+  - **The movement:**
+    - His torso swells once, slowly and slightly. It's controlled, not a human breath.
+    - The head stays locked on, and the shoulders and hands stay put.
+    - His claws flex, one hand then the other.
+- **Root motion:** `LowerTorso` holds the hips' slight sink and the swell (a few hundredths of a stud). The feet
+  stay planted.
 
 ## The Receiver
 
