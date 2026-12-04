@@ -15,7 +15,8 @@ The Aquarist, who replaced Dewey on floor 1, isn't covered here.
 | [CRT Man, the Stand-In](#crt-man-the-stand-in) | 2 | 11 studs | A very tall man in a long orange suit with a CRT monitor for a head | Copies a player: their face comes up on his screen, then he glitches into them | Collar grab (and a choke lift in disguise) |
 | [The Litter](#the-litter) | 3 | Stack 10 studs, litterlings 1.2 studs | A swarm of knee-high, hairy, eight-legged creatures, and the monster they make by climbing onto each other | Pours out of the vents, then forms the stack and scatters again | Bite |
 | [The Receiver](#the-receiver) | 4 | 10 studs | A hunched man made of coiled phone cord, with a water-filled glass phone for a head | Fake phone calls (the dial in his chest spins), and he glows red in the floor-4 alarm | Neck grab and stab |
-| [Nightbloom](#nightbloom) | 3 (rework, undecided) | 7.8 studs (not in Studio yet) | A smooth shadow figure with a moonflower head holding one eye, wrapped in vines | None yet | None yet |
+| [The Attendant](#the-attendant) | 3 (the eco hotel) | 8.6 studs | A very tall hotel attendant in a porcelain-white uniform, with a glass-bulb head behind a slit mask, glass leaves and huge claw hands | None yet | None yet |
+| [Nightbloom](#nightbloom) | 3 (replaced by the Attendant) | 7.8 studs (not in Studio yet) | A smooth shadow figure with a moonflower head holding one eye, wrapped in vines | None yet | None yet |
 
 The heights are the sizes you set the models to in Studio, next to a 5-stud R6 player.
 
@@ -191,15 +192,40 @@ head and drives it down through their chest. Then he rips it out and flings them
 
 ---
 
+## The Attendant
+
+**Floor 3, the eco hotel. Replaces Nightbloom.** Folder: [`attendant/`](attendant/README.md)
+
+![The Attendant, concept vs model](attendant/renders/concept_vs_model.png)
+
+A very tall, thin hotel attendant for the green and white eco hotel, with very long arms and long slim legs.
+
+- **Uniform:** a glossy porcelain-white double-breasted uniform:
+  - lime piping and gold buttons;
+  - broad square shoulders with epaulettes;
+  - a corset waist with lime glass side windows;
+  - coat tails that flare from the waist and end in pointed front panels and back tails.
+- **Head:** a lime glass bulb on a slanting chrome-and-glass neck. In front of it is a white pod mask split by a
+  deep black slit, with a beak-like point under the bulb. Four glass leaves with lime rims cup the bulb, and he
+  wears a white pillbox cap.
+- **Hands:** huge porcelain claws with long hooked fingers that hang to the knee.
+- **Shoes:** chunky white loafers with lime bands and a dark heel.
+
+![The Attendant's head](attendant/renders/detail_head.png)
+
+**Status:** modelled, rigged and skinned (`Attendant.blend`, 52 bones), with no animations or kill yet.
+
+---
+
 ## Nightbloom
 
-**Floor 3 rework, undecided.** Folder: [`nightbloom/`](nightbloom/README.md)
+**Floor 3 rework, replaced by the Attendant.** Folder: [`nightbloom/`](nightbloom/README.md)
 
 ![Nightbloom turnaround](nightbloom/renders/nightbloom_turnaround.png)
 
 A rework of the floor-3 monster, made for the reworked floor 3 (a green and white eco hotel).
 It's a tall shadow figure that a houseplant has grown through, going for a dreamcore
-look mixed with Frutiger eco plants. You're still deciding whether to keep this idea.
+look mixed with Frutiger eco plants. The Attendant has replaced it on floor 3.
 
 - **Body:** one smooth, simplified, matte black silhouette, with sloped shoulders, a slight
   hunch, a narrow waist and long tapering limbs.
