@@ -220,6 +220,18 @@ def sleeve_cones(side):
     return out
 
 
+SLEEVE_HEAD_K = 0.12     # the sleeve head melts into the sleeve below it (no crease where they meet)
+
+
+def sleeve_sdf(P, side):
+    """Distance to the upper sleeve: the chain of cones, smoothly joined to the sleeve head (the last shape)."""
+    cs = sleeve_cones(side)
+    d = np.full(len(P), 9.0)
+    for c in cs[:-1]:
+        d = np.minimum(d, c.sdf(P))
+    return smin(d, cs[-1].sdf(P), SLEEVE_HEAD_K)
+
+
 def collar_frame():
     """Collar base centre, axis (tipped forward partway toward the slanting neck) and forward direction."""
     dN = (NECK1 - NECK0).normalized()
@@ -253,8 +265,10 @@ def build_jacket_shell():
         Ft[:, :, k] = torso_F(P).reshape(X.shape)
     fa = Field(lo, hi, vs)
     for side in (1, -1):
-        for c in sleeve_cones(side):
+        cs = sleeve_cones(side)
+        for c in cs[:-1]:
             fa.add(c)
+        fa.add(cs[-1], k=SLEEVE_HEAD_K)
     Fa = fa.F
     K = (0.20 * _ssn(6.50, 7.00, zs - FLOOR))[None, None, :].astype(np.float32)
     hm = np.maximum(K - np.abs(Ft - Fa), 0) / np.maximum(K, 1e-6)
@@ -273,12 +287,14 @@ def build_jacket_shell():
     c0, A, fwd = collar_frame()
 
     def cells(C):
+        # the window lining runs right up to the window's edge, so its edge lies under the frame's piping
         W = window_W(C)
-        lin = (W < 0.012) & (torso_F(C, 0.90) < 0)
+        lin = (W < -0.004) & (torso_F(C) < 0.0)
+        # the neck well is dark only below the collar's sunk base, out of sight behind the collar
         v = C - np.array(tuple(c0))
         ax = np.array(tuple(A))
         rad = np.linalg.norm(v - np.outer(v @ ax, ax), axis=1)
-        well = (rad < 0.23) & (torso_F(C) < -0.012) & (v @ ax > -0.12)
+        well = (rad < 0.23) & (torso_F(C) < -0.012) & (v @ ax > -0.22) & (v @ ax < -0.03)
         return ["lining" if l_ else ("black" if w_ else "white") for l_, w_ in zip(lin, well)]
     ob = sdf_object("p_jacket", ft, cells, tris=8500, relax=7)
     # weights: torso chain, plus the sleeve chain where the surface belongs to a sleeve (blended over the
@@ -288,27 +304,7 @@ def build_jacket_shell():
     ftv = torso_F(co)
     fav = {}
     for side in (1, -1):
-        d = np.full(len(co), 9.0)
-        for c in sleeve_cones(side):
-            d = np.minimum(d, c.sdf(co))
-        fav[side] = d
-    JACKET["seam"] = {}
-    hv = co[:, 2] - FLOOR
-    for side in (1, -1):
-        sp, _, _ = sleeve_path(side)
-        ax_h = np.array([p_.z - FLOOR for p_ in sp])[::-1]
-        ax_y = np.array([p_.y for p_ in sp])[::-1]
-        on = (co[:, 0] * side > 0.45) & (np.abs(ftv - fav[side]) < 0.015) & (hv > W_H1 - 0.03) & (hv < 7.10)
-        yax = np.interp(hv, ax_h, ax_y)
-        for name, sel in (("front", on & (co[:, 1] < yax - 0.05)), ("back", on & (co[:, 1] > yax + 0.05))):
-            pts = co[sel]
-            bins = np.linspace(W_H1 - 0.03, 7.10, 11)
-            path = []
-            for b0, b1 in zip(bins, bins[1:]):
-                m = (pts[:, 2] - FLOOR >= b0) & (pts[:, 2] - FLOOR < b1)
-                if m.sum() >= 2:
-                    path.append(Vector(tuple(pts[m].mean(axis=0))))
-            JACKET["seam"][(side, name)] = path
+        fav[side] = sleeve_sdf(co, side)
     groups = {}
     for i, v in enumerate(ob.data.vertices):
         p = v.co
@@ -329,46 +325,91 @@ def build_jacket_shell():
     return ob
 
 
-def snap(pts, lift=0.009):
+def snap(pts, lift=0.009, iters=4):
     """Pull points onto the sculpted jacket surface and lift them off it along its normal."""
     f = JACKET["field"]
-    co = f.project(np.array([tuple(p) for p in pts]), iters=4)
+    co = f.project(np.array([tuple(p) for p in pts]), iters=iters)
     n = field_normals(f, co)
     return [Vector(tuple(c + nn * lift)) for c, nn in zip(co, n)]
+
+
+def catmull_closed(pts, per=5):
+    """Smooth closed curve through pts (the last point joins back to the first), without a repeated end."""
+    n = len(pts)
+    c = catmull([pts[-1]] + list(pts) + [pts[0], pts[1]], per)
+    return c[per:per + n * per]
+
+
+def armhole_seam(side):
+    """The armhole seam: a closed loop round the top of the arm along the valley where the shoulder turns into the
+    sleeve (where the torso's and the sleeve's surfaces cross), running down through the armpit to the top point of
+    the side window. Its top passes under the epaulette. Returns (loop, front points, back points), each crossing
+    point as (h, Vector)."""
+    base = 0.0 if side > 0 else math.pi
+    fr, bk = [], []
+    for h in np.arange(6.70, 7.30, 0.02):
+        ph = base + np.linspace(-1.2, 1.2, 721)
+        P = np.array([tuple(torso_pt(q, h)) for q in ph])
+        i = np.where(sleeve_sdf(P, side) < 0)[0]
+        if len(i) == 0:
+            continue
+        a_, b_ = Vector(tuple(P[i.min()])), Vector(tuple(P[i.max()]))
+        f_, k_ = (a_, b_) if a_.y < b_.y else (b_, a_)
+        fr.append((h, f_))
+        bk.append((h, k_))
+    top = torso_pt(base, W_H1)
+    loop = [top] + [p for _, p in fr] + [p for _, p in bk[::-1]]
+    return loop, fr, bk
+
+
+def _at_h(pts, h):
+    """Point of a (h, Vector) list at height h (linear)."""
+    for (h0, p0), (h1, p1) in zip(pts, pts[1:]):
+        if h0 <= h <= h1:
+            return p0.lerp(p1, (h - h0) / (h1 - h0))
+    return pts[0][1] if h < pts[0][0] else pts[-1][1]
 
 
 def build_torso():
     pieces = []
     pieces.append((build_jacket_shell(), "Torso", "pre"))
 
-    # ---- trim on the jacket
+    # ---- trim on the jacket: one connected piping network. Each side window is framed; its top point is where the
+    # armhole seam (a loop round the arm, under the epaulette) comes down; the back yoke ends on the armhole seams;
+    # the double-breasted front edge runs from the collar's front edge and merges into his right window's frame.
     t = Rigid()
     lift = lambda ph, h, d=0.009: torso_pt(ph, h) + torso_nrm(ph, h) * d
     hs_w = np.linspace(W_H0, W_H1, 40)
+    seams = {}
     for side in (1, -1):
         if side > 0:
             fe, be = (lambda h: win_g(h)), (lambda h: -win_g(h, True))
         else:
             fe, be = (lambda h: math.pi - win_g(h)), (lambda h: math.pi + win_g(h, True))
         loop = [lift(fe(h), h) for h in hs_w] + [lift(be(h), h) for h in hs_w[::-1][1:-1]]
-        tube(t, loop, 0.026, n=8, closed=True, cell="lime")
-        base = 0.0 if side > 0 else math.pi
-        for off in (0.20, -0.20):                       # lime ribs on the glass torso inside the window
-            tube(t, [torso_pt(base + off, h, 0.925) for h in np.linspace(5.84, 6.40, 10)], 0.013, n=6, cell="lime")
-        # back armhole seam, from the shoulder down to the top of the window
-        # armhole seams, front and back: piping along the line where the shoulder turns into the sleeve
-        for name in ("front", "back"):
-            path = JACKET["seam"][(side, name)]
-            if len(path) >= 3:
-                path = [lift(base, W_H1 + 0.01)] + path
-                tube(t, snap(catmull(path, 5)), 0.02, n=8, cell="lime")
-    # front edge of the double-breasted flap: collar -> across to his right -> straight down to the waist
-    flap = _smooth2d([(0.13, 7.27), (0.05, 7.12), (-0.10, 6.93), (-0.25, 6.77), (-0.345, 6.66), (-0.36, 6.58),
-                      (-0.335, 6.42), (-0.285, 6.20), (-0.23, 5.98), (-0.20, 5.80), (-0.20, 5.76)])
-    tube(t, [on_front(x, h, 0.009)[0] for x, h in flap], 0.022, n=6, cell="lime")
-    # back yoke: an arch across the shoulder blades
-    xs = np.linspace(-0.62, 0.62, 31)
-    tube(t, [on_back(x, 6.78 + 0.27 * (1 - (x / 0.62) ** 2), 0.009)[0] for x in xs], 0.022, n=6, cell="lime")
+        tube(t, loop, 0.026, n=7, closed=True, cell="lime")
+        # two lime ribs on the glass inside the window, following its shape and rising into the frame's points
+        for fr_ in (0.36, 0.68):
+            rib = []
+            for h in np.linspace(W_H0, W_H1, 24):
+                u = (h - W_H0) / (W_H1 - W_H0)
+                gf, gb = win_g(h), win_g(h, True)
+                ang = (-gb + (gf + gb) * fr_) if side > 0 else (math.pi + gb - (gf + gb) * fr_)
+                rib.append(torso_pt(ang, h, 1.0 - 0.075 * math.sin(math.pi * u) ** 0.5))
+            tube(t, rib, 0.012, n=5, cell="lime")
+        # the armhole seam, a closed loop starting and ending at the window's top point
+        sl, fr, bk = armhole_seam(side)
+        seams[side] = (fr, bk)
+        pts = snap(catmull_closed(sl, 3), iters=12)
+        pts[0] = lift(fe(W_H1), W_H1)
+        tube(t, pts, 0.021, n=6, closed=True, cell="lime", step=0.04)
+    # back yoke: an arch across the shoulder blades, from one armhole seam to the other
+    H_YE, RISE = 6.84, 0.28
+    e = _at_h(seams[1][1], H_YE)
+    x_e = e.x
+    xs = np.linspace(-x_e, x_e, 31)
+    tube(t, snap([on_back(x, H_YE + RISE * (1 - (x / x_e) ** 2))[0] for x in xs], iters=12), 0.022, n=6, cell="lime")
+    JACKET["flap_end"] = (lift(math.pi - win_g(6.32), 6.32))
     # buttons: two columns of four, converging to the waist
     for h, dx in ((6.55, 0.245), (6.27, 0.175), (6.00, 0.13), (5.81, 0.115)):
         for s in (1, -1):
@@ -400,16 +441,19 @@ def build_torso():
     sx_ = Vector((1, 0, 0))
     HC = 0.27
     c1 = c0 + A * HC
-    ts = np.linspace(0, 1, 6)
+    ts = [-0.45, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0]      # the base (tt < 0) sinks into the jacket, sealing the neck well
     M = 30
 
     def cpt(tt, j, inner):
-        g_ = 0.55 + 0.35 * tt
+        g_ = 0.05 + 0.53 * max(tt, 0.0)            # a V at the front, closed at the foot, opening to let the neck out
         a = g_ + (2 * math.pi - 2 * g_) * j / M
         cc = c0.lerp(c1, tt)
-        rx = 0.255 + 0.04 * tt - (0.035 if inner else 0.0)
-        ry = 0.235 + 0.035 * tt - (0.035 if inner else 0.0)
-        dz = -0.10 * tt * ((1 + math.cos(a)) / 2) ** 1.5 - 0.07 * tt * ((1 - math.cos(a)) / 2) ** 2
+        tp_, tn_ = max(tt, 0.0), max(-tt, 0.0)
+        rx = 0.255 + 0.04 * tp_ + 0.02 * tn_ - (0.035 if inner else 0.0)
+        ry = 0.235 + 0.035 * tp_ + 0.02 * tn_ - (0.035 if inner else 0.0)
+        # the top dips at the front and back; the sunk base dips at the front too, following the chest down, so
+        # no gap opens between the collar and the jacket where the chest falls away
+        dz = (-0.10 * tp_ - 0.10 * tn_) * ((1 + math.cos(a)) / 2) ** 1.5 - 0.07 * tp_ * ((1 - math.cos(a)) / 2) ** 2
         return cc + sx_ * (rx * math.sin(a)) + fwd * (ry * math.cos(a)) + A * dz
     outer = [[cpt(tt, j, False) for j in range(M + 1)] for tt in ts]
     inner = [[cpt(tt, j, True) for j in range(M + 1)] for tt in ts]
@@ -423,11 +467,22 @@ def build_torso():
         front = c0.lerp(c1, 0.5) + fwd * 0.3
         rings_grid(c, strip, "white", closed=False, ref=front - mid)
     mid = lambda p, q: (p + q) * 0.5
-    path = [mid(outer[i][0], inner[i][0]) for i in range(len(ts))]
+    i0 = ts.index(0.0)
+    # piping: up his left front edge (where the double-breasted edge comes in), round the top, down his right
+    # front edge and into the jacket
+    path = [mid(outer[i][0], inner[i][0]) for i in range(i0, len(ts))]
     path += [mid(outer[-1][j], inner[-1][j]) + Vector((0, 0, 0.008)) for j in range(1, M)]
     path += [mid(outer[i][M], inner[i][M]) for i in range(len(ts) - 1, -1, -1)]
-    tube(c, path, 0.024, n=6, cell="lime", step=0.04)
+    tube(c, path, 0.023, n=6, cell="lime", step=0.04)
     pieces.append((_new("p_collar", c), "Torso", "collar"))
+    # the double-breasted front edge, from the foot of the collar's left front edge across to his right and down
+    # into the frame of his right window
+    J = mid(outer[i0][0], inner[i0][0])
+    flap = [J] + snap([on_front(x, h)[0] for x, h in ((-0.03, 7.03), (-0.10, 6.93), (-0.25, 6.77), (-0.345, 6.66),
+                                                       (-0.378, 6.52), (-0.405, 6.40))]) + [JACKET["flap_end"]]
+    tf = Rigid()
+    tube(tf, catmull(flap, 6), 0.023, n=6, cell="lime", step=0.03)
+    pieces.append((_new("p_flap", tf), "Trim", "spine"))
     return pieces
 
 
@@ -445,40 +500,64 @@ def surface_hit(objs, x, y, z0=10.0, d=(0, 0, -1)):
 EP_Y = 0.12
 
 
+def _surface_z(x, y, lo=6.6, hi=7.42):
+    """Height of the jacket's surface straight below (x, y), from the jacket's distance field, or None."""
+    f = JACKET["field"]
+    zs = np.arange(H(hi), H(lo), -0.004)
+    v = f.sample(np.stack([np.full(len(zs), x), np.full(len(zs), y), zs], axis=1))
+    i = np.where(v < 0)[0]
+    if len(i) == 0:
+        return None
+    k = i[0]
+    if k == 0:
+        return float(zs[0])
+    return float(zs[k - 1] + (zs[k] - zs[k - 1]) * v[k - 1] / (v[k - 1] - v[k]))
+
+
 def build_epaulettes(objs):
+    """Stiff shoulder boards lying on the shoulders: piped all round, two gold studs at the outer end. Each
+    cross-section follows the shoulder's curve from front to back, so the board sits down on the shoulder along both
+    edges instead of standing off it like a shelf; along its length it stays a little stiffer than the shoulder."""
     pieces = []
+    TH = 0.042                                       # half thickness
+    NA = 16
+    angs = [2 * math.pi * k / NA for k in range(NA)]
+    vs = [sgnpow(math.cos(a), 2 / 3.2) for a in angs]       # across the board (front to back)
+    ws = [sgnpow(math.sin(a), 2 / 3.2) for a in angs]       # through it (bottom to top)
     for side in (1, -1):
         b = Rigid()
         xs = np.linspace(0.46, 1.01, 14)
-        zs = []
-        for x in xs:
-            hit = surface_hit(objs, x * side, EP_Y)
-            zs.append(hit[0].z if hit else H(7.0))
-        zs = [sum(zs[max(0, i - 1):i + 2]) / len(zs[max(0, i - 1):i + 2]) for i in range(len(zs))]
-        zt = max(zs)                                   # a stiff plate lying on the shoulder, overhanging the sleeve head
-        zs = [0.92 * z + 0.08 * (zt - 0.12 * (x - xs[0])) for x, z in zip(xs, zs)]
-        pts = [Vector((x * side, EP_Y, z + 0.03)) for x, z in zip(xs, zs)]
         rx = [0.10, 0.135, 0.150] + [0.155] * 7 + [0.15, 0.135, 0.105, 0.06]
-        radii = [(r, 0.044) for r in rx]
-        loft(b, pts, radii, hints=Vector((0, 1, 0)), n=16, p=3.0, cap0="flat", cap1="round", uv=uvrect("white"))
-        # piping round the plate
-        fr = frames(pts, hint=Vector((0, 1, 0)))
-        left, right = [], []
-        for (T, N, B), p, r in zip(fr, pts, rx):
-            s = Vector((0, 1, 0)) - T * T.y
-            s.normalize()
-            u = T.cross(s)
-            left.append(p + s * (r * 0.97) + u * 0.032)
-            right.append(p - s * (r * 0.97) + u * 0.032)
-        loop = left + right[::-1]
-        tube(b, loop, 0.017, n=5, closed=True, cell="lime", step=0.06)
+        vq = np.linspace(-1, 1, 9)
+        Z = np.array([[(_surface_z(x * side, EP_Y + v * r) or H(7.0)) for v in vq] for x, r in zip(xs, rx)])
+        zc = Z[:, 4]
+        zc = np.array([zc[max(0, i - 1):i + 2].mean() for i in range(len(zc))])
+        zt = zc.max()
+        line = 0.88 * zc + 0.12 * (zt - 0.12 * (xs - xs[0]))       # a touch stiffer than the shoulder along x
+
+        def pt(i, v, w):
+            dz = np.interp(v, vq, Z[i]) - Z[i, 4]                    # the shoulder's fall-off front and back
+            return Vector((xs[i] * side, EP_Y + v * rx[i], line[i] + dz + TH * 0.40 + w * TH))
+        rings = [[pt(i, v, w) for v, w in zip(vs, ws)] for i in range(len(xs))]
+        cen = [Vector((x * side, EP_Y, line[i] + TH * 0.40)) for i, x in enumerate(xs)]
+        ids = rings_grid(b, rings, "white", closed=True, centers=cen)
+        for end, out in ((0, Vector((-side, 0, 0))), (-1, Vector((side, 0, 0)))):
+            c_ = cen[end] + out * (0.0 if end == 0 else 0.035)
+            pole = b.add_v(c_)
+            ring = ids[end]
+            for k in range(NA):
+                b.add_f(_orient(b, [ring[k], ring[(k + 1) % NA], pole], out), uv4("white", 3))
+        # piping round the top edge of the board
+        left = [pt(i, -0.93, 0.62) for i in range(len(xs))]
+        right = [pt(i, 0.93, 0.62) for i in range(len(xs))]
+        tube(b, left + right[::-1], 0.017, n=5, closed=True, cell="lime", step=0.05)
         for i in (8, 11):
-            T, N, B = fr[i]
-            s = Vector((0, 1, 0)) - T * T.y
-            u = T.cross(s.normalized())
-            if u.z < 0:
-                u = -u
-            dome(b, pts[i] + u * 0.042, u, 0.040, 0.030, n=12, cell="gold")
+            P = pt(i, 0.0, 1.0)
+            T = (pt(i + 1, 0.0, 1.0) - pt(i - 1, 0.0, 1.0)).normalized()
+            N = T.cross(Vector((0, 1, 0))).normalized()
+            if N.z < 0:
+                N = -N
+            dome(b, P, N, 0.040, 0.030, n=12, cell="gold")
         pieces.append((_new("p_epaulette_" + ("L" if side > 0 else "R"), b), "Trim", ("epaulette", side)))
     return pieces
 

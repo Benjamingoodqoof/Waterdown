@@ -105,15 +105,14 @@ def finger_points():
         "Ring": _finger(K - ts * 0.058 + up * 0.02 + n * 0.005, (0.50, 0.43, 0.52), -7, (11, 24, 36), n, ts, d),
         "Pinky": _finger(K - ts * 0.165 + up * 0.07 + n * 0.005, (0.43, 0.38, 0.45), -16, (12, 25, 38), n, ts, d),
     }
-    t0 = W + d * 0.27 + ts * 0.11 + n * 0.035         # the thumb roots below the cuff
-    tdir = (d * 1.0 + ts * 0.30 + n * 0.12).normalized()     # hangs down beside the fingers, hooking in
-    pts = [t0]
-    ang = 0.0
-    for L, c in zip((0.30, 0.27, 0.33), (10, 20, 30)):
-        ang += c
-        dd = _rot(tdir, tdir.cross(n), ang)
-        pts.append(pts[-1] + dd * L)
-    fingers["Thumb"] = [tuple(p) for p in pts]
+    # the thumb, as in the concept: its metacarpal runs inside the edge of the hand, it leaves the hand about 40% of
+    # the way to the knuckles (where the web is), swings out and down, then hooks back toward the fingers in a C
+    # (from the front it reads as a long "(" beside the hand, swinging toward the leg, then hooking down)
+    t0 = W + d * 0.16 + ts * 0.07 + n * 0.03
+    t1 = W + d * 0.40 + ts * 0.21 + n * 0.06
+    t2 = t1 + Vector((-0.62, -0.25, -0.74)).normalized() * 0.33       # out toward the leg and down, at about 45 deg
+    t3 = t2 + Vector((0.10, -0.08, -0.99)).normalized() * 0.45        # hooking down, the claw turning back in
+    fingers["Thumb"] = [tuple(p) for p in (t0, t1, t2, t3)]
     return fingers
 
 

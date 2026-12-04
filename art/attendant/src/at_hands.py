@@ -69,7 +69,11 @@ def build_hands():
             f.add(Ellipsoid(A(fp[0] - nv * 0.014), (0.068 * sc, 0.068 * sc, 0.068 * sc)), k=0.028)
             _digit(f, A, fp, 0.078 * sc)
         tp = [Vector(B[f"{sd}Thumb1"][0])] + [Vector(B[f"{sd}Thumb{i}"][1]) for i in (1, 2, 3)]
-        f.add(RoundCone(A(Wv + dv * 0.15 + tsv * 0.05), A(tp[0]), 0.076, 0.068), k=0.06)
-        _digit(f, A, tp, 0.076)
+        # the web: a flat sheet of skin from the side of the palm out along the thumb's first segment, so the thumb
+        # grows out of the hand instead of sprouting from the wrist
+        web_n = (tp[2] - tp[1]).cross(dv).normalized()          # the web is a sheet in the plane the thumb opens in
+        f.add(RoundCone(A(Wv + dv * 0.24 + tsv * 0.05 + nv * 0.02), A(tp[1].lerp(tp[2], 0.42)), 0.105, 0.07,
+                        squash=(A(web_n), 1.6)), k=0.07)
+        _digit(f, A, tp, 0.090, k_root=0.06)
         pieces.append((sdf_object("p_hand_" + sd[0], f, "hand", tris=4900, relax=8), "Hands", ("hand", side)))
     return pieces

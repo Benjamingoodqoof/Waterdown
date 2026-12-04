@@ -5,7 +5,7 @@ porcelain-white double-breasted uniform with lime piping and gold buttons. His h
 chrome-and-glass neck, behind a white pod mask with a deep black slit. Four glass leaves cup the bulb, and he wears
 a white pillbox cap. His hands are huge porcelain claws.
 
-The model was first built in another chat. Two passes here refine it against the concept
+The model was first built in another chat. Three passes here refine it against the concept
 (`concept/attendant_concept.png`), using the blueprint sheet only as a guide.
 
 ![turnaround](renders/turnaround.png)
@@ -19,6 +19,43 @@ Concept on top, model below, at the same height (8.6 studs to the top of the cap
 ![before and after](renders/before_after.png)
 
 The model as it came in (top) and as it is now (bottom).
+
+## Third pass: the thumb, the shoulders and joined-up trim
+
+This pass keeps the second pass's sculpt, proportions and rig. It fixes the thumb, smooths the shoulders into the
+sleeves, and joins the piping into one connected network.
+
+![second pass vs third pass](renders/pass3_before_after.png)
+
+Second pass on top of each pair, third pass below. The views are the collar, the back of the shoulder, the side
+window, the back yoke, the hand from the front and the hand in 3/4.
+
+- **Thumb.**
+  - *Before:* it came straight out of the wrist, a stiff spike running down beside the palm.
+  - *Now:* it grows out of the hand, as in the concept:
+    - its first bone runs inside the edge of the palm;
+    - it leaves the hand about 40% of the way to the knuckles, through a flat web of skin;
+    - it swings out toward the leg at about 45 degrees, then hooks down, with the claw turning back in;
+    - it's thicker at the root and tapers into a claw like the fingers.
+- **Shoulders.**
+  - *Before:* the sleeve head was hard-joined to the sleeve, which left a crease and wavy shading under the deltoid.
+  - *Now:* the head is blended into the sleeve (over about 0.12 studs), so the deltoid flows smoothly into the arm
+    and the chest. Its shape and width are unchanged.
+- **Piping.** Every line now starts and ends on another line, or runs into the jacket.
+  - *Armhole seams:* each is a closed loop that follows where the sleeve meets the jacket. It runs from the top of
+    the side window, up under the epaulette and back down. It used to stop in a blunt cap.
+  - *Side windows:* the frame is one closed tube, laid over the edge of the lime lining so the lining's jagged
+    colour edge is hidden. The two ribs inside follow the window's curve and run into the frame at both ends,
+    instead of floating. The kink and the doubled line are gone.
+  - *Back yoke:* it ends on the armhole seams instead of stopping in mid-back.
+  - *Collar:*
+    - closed into a V at the front;
+    - piped up his left front edge, round the top and down his right edge;
+    - its base sinks into the jacket and follows the chest down at the front, so no dark gap shows under it.
+  - *Double-breasted front edge:* one tube from the foot of the collar's V across the chest into the frame of his
+    right window. It used to start on its own beside the collar.
+  - *Epaulettes:* they follow the shoulder's curve across their width and along their length, instead of
+    standing off it like shelves. They have rounded ends, piping all round and two gold studs.
 
 ## Second pass: sleeker and cleaner
 
@@ -78,8 +115,8 @@ First pass on top of each pair, second pass below: shoulders, hands, shoes.
 - **Hands.**
   - *Before:* the fingers fanned out like a rake.
   - *Now:* the palm faces the thigh. The fingers are gently spread, hook in toward the palm and draw out into long
-    claws. The thumb hangs beside them instead of sticking out sideways, and the knuckles and digits are a little
-    fuller.
+    claws. The thumb hangs beside them instead of sticking out sideways (reshaped again in the third pass), and the
+    knuckles and digits are a little fuller.
 - **Coat and hips.** The coat tails flare like the concept's peplum: about ±0.75 studs at the hem corners, with
   the front points angling forward. The back tails stand a little off the seat and hang lower.
 - **Legs.** The legs are closer together, with a slimmer shin, a knee and a fuller calf in profile.
@@ -126,14 +163,14 @@ neck, knees and shoes deform cleanly.
 |---|---|---|
 | Head (mask, slit, cap, leaf rims) | 9,476 | SurfaceAppearance: palette ColorMap, RoughnessMap, MetalnessMap |
 | Glass (bulb, leaves, neck tube, torso core) | 6,544 | No texture: Material Glass, a dense olive-lime Color (about `#7DA51E`), Transparency about 0.2 |
-| Torso (the jacket shell with both upper sleeves, and the collar) | 9,684 | Palette atlas |
-| Trim (piping, buttons, emblem, name bar, epaulettes, the chrome neck) | 9,120 | Palette atlas |
+| Torso (the jacket shell with both upper sleeves, and the collar) | 9,915 | Palette atlas |
+| Trim (piping, buttons, emblem, name bar, epaulettes, the chrome neck) | 9,812 | Palette atlas |
 | CoatTails | 8,636 | Palette atlas |
 | Arms (forearms, elbow rings, cuffs) | 5,208 | Palette atlas |
 | Hands | 9,800 | Palette atlas |
 | Legs (the trousers and lime stripes) | 9,448 | Palette atlas |
 | Shoes | 9,264 | Palette atlas |
-| **Total** | **77,180** | |
+| **Total** | **78,103** | |
 
 Every part is under 10k triangles, and every vertex has at most 4 bone weights. Every vertex is weighted, and the
 weights are normalised.
