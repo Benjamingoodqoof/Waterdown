@@ -21,10 +21,10 @@ locked ahead. The arms swing only a little, from the shoulder, the elbow followi
 trail the swing at the wrist, and the claws trail it further still, curling as the arm comes forward and opening
 as it goes back.
 
-Run (24 frames, 0.8 s, two steps): the chase, where the professional front drops. He pitches further forward from
+Run (20 frames, 0.67 s, two steps): the chase, where the professional front drops. He pitches further forward from
 the hips and runs in long, low strides with a moment in the air between them: each foot lands flat on its stiff
-shoe under him and peels off over the toe, the heel kicks up behind and the knee drives through. The hips dip as
-each foot takes his weight and rise into the next stride. The pelvis turns with the legs and the shoulders against
+shoe just ahead of him and pushes off well behind, the heel kicks up behind and the knee drives through. The hips
+are lowest as each foot takes his weight and highest in the middle of the time in the air. The pelvis turns with the legs and the shoulders against
 it, and each landing jolts through the chest, but the head stays level and locked on whoever he is chasing. The
 long arms swing loose from the shoulder, the forearms, hands and claws dragging behind the swing, the claws fanned
 open and hooking as they go.
@@ -48,7 +48,7 @@ RIG = "Attendant_Rig"
 SIDES = ("Left", "Right")
 FINGERS = ("Pinky", "Ring", "Middle", "Index")      # the order the claws hook in
 FLOOR = -4.3
-IDLE_T, WALK_T, RUN_T = 180, 48, 24
+IDLE_T, WALK_T, RUN_T = 180, 48, 20
 CURL = {}          # (side, bone) -> the axis (rest armature space) that curls that bone toward the palm
 PALM = {}          # side -> the way his palm faces at rest (the way the claws curl), armature space
 SPREAD = {}        # (side, finger) -> the axis that fans that finger away from the middle one
@@ -109,33 +109,33 @@ WALK = {
 }
 
 RUN = {
-    "duty": 0.28,            # the part of the cycle each foot is on the ground (both are off between steps)
-    "stride": 2.6,           # studs a foot travels while it is down
-    "lift": 1.6,             # how high the heel kicks up behind (studs, at the ankle)
-    "kick": 0.65,            # < 1: the foot rises early in the swing (the heel kicked up behind), comes down late
+    "duty": 0.25,            # the part of the cycle each foot is on the ground (both are off between steps)
+    "stride": 3.33,          # studs a foot travels while it is down
+    "behind": 0.42,          # studs the foot's time down is set back: it lands just ahead of him, pushes off well behind
+    "lift": 1.9,             # how high the heel kicks up behind (studs, at the ankle)
+    "kick": 0.8,             # > 0: the foot rises early in the swing (the heel kicked up behind), comes down late
     "out": 0.12,             # studs the swinging foot swings out, to pass clear of the other leg
     "dangle": 16.0,          # toes down mid-swing (deg)
-    "land": 5.0, "land_s": 0.16,    # toes down at landing (deg: he lands flat, a touch onto the ball), settling flat
-    "toe": 26.0, "toe_s": 0.5,      # heel up at toe-off (deg), and where in the stance it starts
+    "land": 5.0, "land_s": 0.2,     # toes down at landing (deg: he lands flat, a touch onto the ball), settling flat
+    "toe": 30.0, "toe_s": 0.45,     # heel up at toe-off (deg), and where in the stance it starts
     "toe_y": -0.86,                 # the shoe's toe tip (y at rest), the point it rolls over
     "tangent": 0.5,          # how much of the ground speed the foot keeps as it leaves the floor and comes back to it
-    # how far the standing leg reaches (of its length): as the foot lands, as it takes his weight, as it pushes off
-    "k_land": 0.975, "k_mid": 0.93, "k_off": 0.99,
-    "bounce": 0.26,          # studs the hips rise and fall, at most (lowest as a foot takes his weight)
-    "reach": 0.997,          # how near to straight a leg ever gets
+    "bounce": 0.24,          # studs the hips rise and fall: lowest as a foot takes his weight, highest in the air
+    "low": 0.45,             # when in a foot's time down the hips are lowest
+    "reach": 0.99,           # how near to straight the standing leg ever gets
     "splay": 0.06, "swing_splay": 0.25,   # knees a touch out, and further out as a leg swings through (to pass clear)
     "hips": 15.0, "chest": 15.0, "neck": 12.0,   # pitched well forward of the walk; the head keeps level
-    "yaw": 8.0,              # deg the pelvis turns with each step
-    "counter": 13.0,         # deg the chest turns back against it
-    "roll": 3.0,             # deg the pelvis dips toward the swinging leg
-    "sway": 0.025,           # studs the hips shift over the standing foot
+    "yaw": 6.0,              # deg the pelvis turns with each step
+    "counter": 11.0,         # deg the chest turns back against it
+    "roll": 2.5,             # deg the pelvis dips toward the swinging leg
+    "sway": 0.02,            # studs the hips shift over the standing foot
     "jolt": 3.0,             # deg each landing jolts the chest forward
     # the arms hang long and loose (elbows bent ~35 deg), swinging from the shoulder
     "wrist": Vector((0.62, -0.55, -3.18)),      # the wrist from the shoulder, in the world (left; the right mirrors)
     "elbow": Vector((0.5, 1.0, 0.0)),           # elbows back and out
     "hand": Vector((-0.04, -0.30, -1.0)),       # wrist to knuckles (left)
     "palm": Vector((-0.85, 0.50, 0.0)),         # palms in and back (left)
-    "arm_fwd": 22.0, "arm_back": 20.0, "arm_lag": 0.03,   # deg the arm swings forward and back, and how late
+    "arm_fwd": 27.0, "arm_back": 24.0, "arm_lag": 0.03,   # deg the arm swings forward and back, and how late
     "elbow_amp": 16.0, "elbow_lag": 0.08,  # the forearm drags: it bends in as the arm comes forward, late
     "hand_amp": 16.0, "hand_lag": 0.11,    # deg the loose hand trails the swing at the wrist
     "claw": (9.0, 13.0, 17.0), "spread": 1.5,   # the claws hooked and fanned wider than at rest
@@ -430,7 +430,7 @@ def run_foot(side, phi):
     toe = Vector((a0.x, R["toe_y"], FLOOR))
 
     def planted(s):
-        slide = Vector((0.0, -L / 2 + L * s, 0.0))
+        slide = Vector((0.0, R["behind"] - L / 2 + L * s, 0.0))
         if s < R["land_s"]:
             p = R["land"] * (1 - ease(s / R["land_s"]))
         elif s > R["toe_s"]:
@@ -445,8 +445,9 @@ def run_foot(side, phi):
     (off, p_off), (on, p_on) = planted(1.0), planted(0.0)
     m = R["tangent"] * L * (1 - d) / d                   # ground speed, in this swing's time
     y = _hermite(s, off.y, m, on.y, m)
-    up = math.sin(math.pi * s ** R["kick"])
-    z = off.z + (on.z - off.z) * ease(s) + R["lift"] * up ** 1.3
+    up = math.sin(math.pi * (s + R["kick"] * s * (1 - s)))    # peaks a third of the way through the swing
+    # it eases up off the floor, and comes down onto it (rather than skimming in low)
+    z = off.z + (on.z - off.z) * ease(s) + R["lift"] * up ** (1.5 - 0.8 * s)
     x = a0.x + R["out"] * up * (1 if side == "Left" else -1)
     pitch = p_off + (p_on - p_off) * ease(s) + R["dangle"] * math.sin(math.pi * s)
     return Vector((x, y, z)), pitch
@@ -467,62 +468,28 @@ def _pelvis_q(rot):
 
 
 def run_hips(n=RUN_T * 8):
-    """The pelvis height through the run. While a foot is down, the standing leg reaches it nearly straight as it
-    lands, bends as it takes his weight, and straightens to push off; in the air between steps the pelvis rises
-    and falls on a smooth arc between them. Smoothed to its lowest harmonics, then lowered wherever a leg would
-    have to straighten fully."""
+    """The pelvis height through the run: an even rise and fall, twice a cycle, lowest as each foot takes his weight
+    and highest in the middle of the time in the air, set as high as the standing leg can reach (never quite
+    straight)."""
     R = RUN
     d = R["duty"]
 
-    def stance(phi):             # (s, the standing side's hip-to-ankle height at its reach profile, and at full reach)
+    def wave_z(phi):
+        return -R["bounce"] / 2 * cwave(phi, 2, -2 * d * R["low"])
+
+    base = math.inf
+    for i in range(n):
+        phi = i / n
         rot, sway = run_pelvis(phi)
         q = _pelvis_q(rot)
         for side, off in (("Left", 0.0), ("Right", 0.5)):
             ph = (phi + off) % 1.0
             if ph < d:
-                s = ph / d
                 a, _ = run_foot(side, ph)
                 h = q @ HIP[side] + Vector((sway, 0.0, 0.0))
-                k = R["k_mid"] + ((R["k_land"] - R["k_mid"]) * (1 - 2 * s) ** 2 if s < 0.5
-                                  else (R["k_off"] - R["k_mid"]) * (2 * s - 1) ** 2)
                 flat = (a.x - h.x) ** 2 + (a.y - h.y) ** 2
-                return (a.z + math.sqrt((k * LEG[side]) ** 2 - flat) - h.z,
-                        a.z + math.sqrt((R["reach"] * LEG[side]) ** 2 - flat) - h.z)
-        return None
-
-    phis = [i / n for i in range(n)]
-    want = [stance(p) for p in phis]
-    z = [w[0] if w else None for w in want]
-    # the flight: from push-off to the next landing, matching the stance curve's height and slope at both ends
-    i = 0
-    while i < n:
-        if z[i] is not None:
-            i += 1
-            continue
-        j = i
-        while z[j % n] is None:
-            j += 1
-        a0, a1 = z[(i - 1) % n], z[(i - 2) % n]
-        b0, b1 = z[j % n], z[(j + 1) % n]
-        span = j - i + 1
-        m0, m1 = (a0 - a1) * span, (b1 - b0) * span
-        for k in range(i, j):
-            z[k % n] = _hermite((k - i + 1) / span, a0, m0, b0, m1)
-        i = j
-    smooth = []
-    for i in range(n):
-        v = sum(z) / n
-        for h in range(1, 9):
-            ck = sum(z[j] * math.cos(2 * math.pi * h * j / n) for j in range(n)) * 2 / n
-            sk = sum(z[j] * math.sin(2 * math.pi * h * j / n) for j in range(n)) * 2 / n
-            v += ck * math.cos(2 * math.pi * h * i / n) + sk * math.sin(2 * math.pi * h * i / n)
-        smooth.append(v)
-    mean = sum(smooth) / n                              # an even rise and fall, no bigger than "bounce"
-    k = min(1.0, R["bounce"] / (max(smooth) - min(smooth)))
-    smooth = [mean + k * (v - mean) for v in smooth]
-    low = max(0.0, max(smooth[i] - w[1] for i, w in enumerate(want) if w))
-    step = n // RUN_T
-    RUN_Z[:] = [smooth[f * step] - low for f in range(RUN_T)]
+                base = min(base, a.z + math.sqrt((R["reach"] * LEG[side]) ** 2 - flat) - h.z - wave_z(phi))
+    RUN_Z[:] = [base + wave_z(f / RUN_T) for f in range(RUN_T)]
 
 
 def run_spine(phi):
