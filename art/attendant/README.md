@@ -22,7 +22,7 @@ The model as it came in (top) and as it is now (bottom).
 
 ## Animations
 
-So far the Idle and the Walk. They're keyed into `Attendant.blend` and exported to `export/` (see Files). It is 30 fps, in
+So far the Idle, the Walk and the Run. They're keyed into `Attendant.blend` and exported to `export/` (see Files). It is 30 fps, in
 place, loops seamlessly (the last frame equals the first) and uses plain rotation keys, plus location keys on
 `LowerTorso`. The list of every monster's animations is in [ANIMATIONS.md](../ANIMATIONS.md).
 
@@ -93,6 +93,40 @@ at any other WalkSpeed, play it with `track:AdjustSpeed(humanoid.WalkSpeed / 3.3
   - the claws trail it further still, joint by joint, so they curl as the arm comes forward and open out as it
     goes back.
 - **Clean:** no part passes through another at any of the 48 frames, and the loop joins exactly.
+
+### Run (24 frames, 0.8 s, loops)
+
+![Run key frames](renders/run_keyframes.png)
+
+The chase, where the professional front drops. Two steps in 0.8 s with a moment in the air between them, each foot
+travelling 2.6 studs while it's down. That's **11.6 studs/s** (a step covers about 4.6 studs): at any other
+WalkSpeed, play it with `track:AdjustSpeed(humanoid.WalkSpeed / 11.6)`.
+
+- **Carriage.** He pitches well forward of the walk: the hips hinge 15° and the chest leans in a further 15°, so
+  his chest leans 38° (20° in the walk). The neck takes the head back, so it stays level and locked ahead, as in
+  every other animation.
+- **Feet.**
+  - Each foot lands flat under him, a touch onto the ball, with the knee bent about 17°. It settles flat and
+    peels off over the toe of its stiff loafer (the heel rises 26°). The shoe rolls on its actual sole, so it
+    never sinks into the floor.
+  - Its foot travels back at the ground speed while it's down, and is already moving back as it lands, so
+    nothing skids.
+  - Each foot is down for about a quarter of the cycle, so both are in the air for about 0.18 s between steps.
+- **Legs.** The heel kicks up behind (the knee folds to 120°), then the knee drives through and the shin reaches
+  out to land. The swinging knee turns out a little so it passes clear of the standing leg.
+- **Hips.** They dip as each foot takes his weight (the knee bends to about 36°), and rise into the next stride:
+  0.26 studs in all. The height is worked out from the legs, then smoothed, so a leg never locks or overreaches.
+- **Counter-rotation.** The pelvis turns 8° with each step and dips 3° toward the swinging leg; the chest turns
+  13° back against it, so the shoulders turn 5° the other way. Each landing jolts through the chest (3°), but the
+  neck and head take all of it back, so the head only rises and falls with the stride.
+- **Arms.** Long and loose, the elbows only bent about 35°. Each swings from the shoulder (22° forward, 20° back),
+  coming forward with the opposite leg. The forearm drags behind the swing and bends in late as it comes forward.
+- **Hands and claws.** The hands trail the swing at the wrist (16°). The claws are fanned wider and hooked
+  further than in the walk, and trail it further still, joint by joint: they hook as the arm comes forward and
+  open out as it goes back.
+- **Clean:** no part passes through another at any of the 24 frames (arms, hands, coat, legs, and one leg or
+  shoe against the other), and the loop joins exactly.
+- In Studio, play it at priority `Movement`, in place of the walk when he chases.
 
 ## Fourth pass: angular hands and the last trim joins
 
@@ -254,9 +288,9 @@ neck, knees and shoes deform cleanly.
 
 | Path | What it is |
 |---|---|
-| `Attendant.blend` | The rigged model with its animations (the `Idle` action on `Attendant_Rig`). 1 Blender unit = 1 stud, he faces -Y, and the floor is at z = -4.3 (hips at the origin). Scene at 30 fps |
+| `Attendant.blend` | The rigged model with its animations (the `Idle`, `Walk` and `Run` actions on `Attendant_Rig`). 1 Blender unit = 1 stud, he faces -Y, and the floor is at z = -4.3 (hips at the origin). Scene at 30 fps |
 | `export/Attendant.fbx` | The rigged model in its rest pose, with the palette textures embedded, for importing into Studio |
-| `export/Attendant_Idle.fbx`, `export/Attendant_Walk.fbx` | The animations, to import with the Animation Editor (rig and meshes, no textures) |
+| `export/Attendant_Idle.fbx`, `export/Attendant_Walk.fbx`, `export/Attendant_Run.fbx` | The animations, to import with the Animation Editor (rig and meshes, no textures) |
 | `export/Attendant.glb` | The model with every animation |
 | `export/Attendant_Roblox.blend` | The .blend with every action and its textures packed, for exporting with a Roblox plugin |
 | `textures/attendant_palette_*.png` | One 256 px palette atlas (4 x 4 colour cells: color, roughness, metalness) for every opaque part. Each face sits in one cell, so colours break exactly on mesh edges. `_coat.png` is a Blender-only clearcoat mask |
@@ -326,6 +360,9 @@ textures in `textures/`. So always run `at_animate.py` after it, then `at_export
   and palms face, the claws' half-hook and fan). The arms and legs reach those points by IK, then everything is
   keyed as plain rotations. The claw flex's timing and angles are in `claws`. The walk is the `WALK` table (stride,
   timing, foot roll, the pelvis's turn, dip and sway, the arm swing and how late the hand and claws trail it).
+  The run is the `RUN` table (stride and timing, the heel kick, the landing and toe-off, how far the standing leg
+  bends, the bounce, the lean, the pelvis's turn and the chest's jolt, the arms' hang and swing, the claws' hook
+  and fan).
 - The shapes are plain tables you can edit:
   - torso: `TORSO` in `at_body.py`
   - coat: `SKIRT`

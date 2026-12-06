@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exports the Attendant for Roblox, into export/:
 - Attendant.fbx: the rigged model in its rest pose, with its four palette textures embedded
-- Attendant_<Action>.fbx: one per animation (Idle, Walk), to import with the Animation Editor
+- Attendant_<Action>.fbx: one per animation (Idle, Walk, Run), to import with the Animation Editor
   (rig and meshes, no textures: the model file has them)
 - Attendant.glb: the model with every animation
 - Attendant_Roblox.blend: the .blend with every action and its textures packed, for a Roblox plugin
@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "shared")))
 import anim_core as A  # noqa: E402
 
 RIG = "Attendant_Rig"
-NAMES = ("Idle", "Walk")
+NAMES = ("Idle", "Walk", "Run")
 
 
 def main(blend, out):

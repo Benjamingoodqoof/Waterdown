@@ -37,6 +37,7 @@ Everything is 30 fps, except the Aquarist (24 fps, as his file is).
 | | Run | 8 | 0.27 | yes | `Litterling_Run.fbx` |
 | The Attendant (floor 3, the eco hotel) | Idle | 180 | 6.0 | yes | `attendant/export/Attendant_Idle.fbx` |
 | | Walk | 48 | 1.6 | yes | `Attendant_Walk.fbx` |
+| | Run | 24 | 0.8 | yes | `Attendant_Run.fbx` |
 | The Receiver (floor 4) | Idle | 120 | 4.0 | yes | `receiver/export/Receiver_Idle.fbx` |
 | | Walk | 36 | 1.2 | yes | `Receiver_Walk.fbx` |
 | | Run | 20 | 0.67 | yes | `Receiver_Run.fbx` |
@@ -77,7 +78,7 @@ The feet are matched to these ground speeds. At any other WalkSpeed, scale the t
 | Stack | 3.2 | 12.2 |
 | Litterling | 1.7 | 8.2 |
 | Receiver | 4.3 (average; it comes in bursts) | 15.6 |
-| Attendant | 3.33 | (no run yet) |
+| Attendant | 3.33 | 11.6 |
 
 ## The Aquarist
 
@@ -202,6 +203,14 @@ Nothing plays from the bind pose. See [attendant/README.md](attendant/README.md)
     level and locked ahead.
   - **Arms:** a restrained swing. The hands hang loose and trail it at the wrist, and the claws trail it further,
     curling as the arm comes forward and opening as it goes back.
+- **Run** (0.8 s, 11.6 studs/s): the chase, where the professional front drops.
+  - **Lean:** he pitches well forward (his chest leans 38°), but the head stays level and locked on you.
+  - **Legs:** long, low strides with a moment in the air between them. Each foot lands flat under him and peels
+    off over the toe; the heel kicks up behind and the knee drives through. The hips dip as each foot takes his
+    weight.
+  - **Turn:** the pelvis turns with the legs and the shoulders against it. Each landing jolts through the chest.
+  - **Arms:** long and loose, swinging from the shoulder. The forearms, hands and claws drag behind the swing,
+    the claws fanned wide, hooking as the arm comes forward and opening as it goes back.
 - **Root motion:** `LowerTorso` carries the hips' rise and fall and their slight sideways shift. The feet stay
   planted.
 
