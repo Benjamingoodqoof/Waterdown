@@ -211,6 +211,9 @@ Nothing plays from the bind pose. See [attendant/README.md](attendant/README.md)
   - **Turn:** the pelvis turns with the legs and the shoulders against it. Each landing jolts through the chest.
   - **Arms:** long and loose, swinging from the shoulder. The forearms, hands and claws drag behind the swing,
     the claws fanned wide, hooking as the arm comes forward and opening as it goes back.
+- **The coat:** it hangs from his hips. Its four flaps (`CoatFrontLeft` and so on) only swing out where a thigh
+  pushes them: up to 25° at the front in the run, 7° in the walk, never at the back. The rig gained these four
+  bones, so re-import `Attendant.fbx` before the animations.
 - **Root motion:** `LowerTorso` carries the hips' rise and fall and their slight sideways shift. The feet stay
   planted.
 

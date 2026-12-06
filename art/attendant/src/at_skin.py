@@ -1,6 +1,7 @@
 """Weights. Each piece gets weights from the bones it should follow, before the pieces are joined into parts:
 the nearest bone of the piece's candidates wins, and within a blend distance of a joint it shares with the parent
-or child bone (so elbows, knees and finger joints bend smoothly). The coat tails follow the hips and partly the legs."""
+or child bone (so elbows, knees and finger joints bend smoothly). The trim lying on the jacket copies the jacket's
+weights under it. The coat follows the hips, and below the waist its four flaps (never the legs)."""
 import math
 from mathutils import Vector
 
@@ -51,14 +52,19 @@ def chain_w(p, cands, T, bw):
 
 def spec_fn(spec, T):
     if spec == "skirt":
+        # the coat hangs from the hips; below its hinge (at the waist) it bends onto its four flaps, front and back,
+        # left and right, which only swing out when a thigh pushes them (the legs never pull it about)
         def fn(p):
-            h = p.z - FLOOR
-            wl = 0.72 * ss(5.15, 3.75, h)
-            left = ss(-0.22, 0.22, p.x)
-            w = {"LowerTorso": 1.0 - wl}
-            if wl > 1e-4:
-                w["LeftUpperLeg"] = wl * left
-                w["RightUpperLeg"] = wl * (1.0 - left)
+            f = ss(COAT_HINGE, COAT_HINGE - 0.5, p.z - FLOOR)
+            w = {"LowerTorso": 1.0 - f}
+            if f > 1e-4:
+                front = ss(0.10, -0.10, p.y - 0.03)
+                lf = ss(-0.24, 0.0, p.x)            # the front seam is a little to his right of centre
+                lb = ss(-0.12, 0.12, p.x)
+                w["CoatFrontLeft"] = f * front * lf
+                w["CoatFrontRight"] = f * front * (1 - lf)
+                w["CoatBackLeft"] = f * (1 - front) * lb
+                w["CoatBackRight"] = f * (1 - front) * (1 - lb)
             return w
         return fn
     if spec == "head":
@@ -78,9 +84,7 @@ def spec_fn(spec, T):
     if kind == "rigid":
         return lambda p: {side: 1.0}
     sd = "Left" if side > 0 else "Right"
-    if kind == "epaulette":
-        c, bw = ["UpperTorso", sd + "UpperArm"], {"default": 0.18}
-    elif kind == "arm":
+    if kind == "arm":
         c, bw = ["UpperTorso", sd + "UpperArm", sd + "LowerArm", sd + "Hand"], {"UpperArm": 0.16, "LowerArm": 0.12, "Hand": 0.08}
     elif kind == "hand":
         c = [sd + "LowerArm", sd + "Hand"] + [f"{sd}{f}{i}" for f in FINGERS for i in (1, 2, 3)]
@@ -94,9 +98,40 @@ def spec_fn(spec, T):
     return lambda p: chain_w(p, c, T, bw)
 
 
+SURFACE = {}       # "jacket": the jacket shell, whose weights the pieces lying on it copy
+
+
+def transfer(ob, src):
+    """Copies weights from the surface of src: each vertex takes the weights at the nearest point on src (blended
+    across that face), so trim lying on a surface moves exactly with it."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
+    sv = [v.co.copy() for v in src.data.vertices]
+    polys = [list(p.vertices) for p in src.data.polygons]
+    tree = BVHTree.FromPolygons(sv, polys)
+    names = {vg.index: vg.name for vg in src.vertex_groups}
+    sw = [{names[g.group]: g.weight for g in v.groups} for v in src.data.vertices]
+    groups = {}
+    for v in ob.data.vertices:
+        loc, _, fi, _ = tree.find_nearest(v.co)
+        ids = polys[fi]
+        w = {}
+        for i, b in zip(ids, poly_3d_calc([sv[i] for i in ids], loc)):
+            for g, x in sw[i].items():
+                w[g] = w.get(g, 0.0) + b * x
+        for g, x in w.items():
+            if x < 1e-4:
+                continue
+            vg = groups.get(g) or ob.vertex_groups.get(g) or ob.vertex_groups.new(name=g)
+            groups[g] = vg
+            vg.add([v.index], x, "REPLACE")
+
+
 def assign(ob, spec, T=None):
     if spec == "pre":                 # weighted when it was built
         return
+    if spec == "surface":             # lies on the jacket: moves with it
+        return transfer(ob, SURFACE["jacket"])
     T = T or bone_table()
     fn = spec_fn(spec, T)
     groups = {}

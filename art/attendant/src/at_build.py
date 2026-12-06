@@ -103,6 +103,8 @@ def build_all():
 
     print("PIECES", {ob.name: tri_count(ob) for ob, _, _ in pieces})
     T = bone_table()
+    # the trim, windows and epaulettes lying on the jacket copy its weights, so they move exactly with it
+    SURFACE["jacket"] = next(o for o, _, _ in pieces if o.name == "p_jacket")
     for ob, part, spec in pieces:
         assign(ob, spec, T)
     parts = {}

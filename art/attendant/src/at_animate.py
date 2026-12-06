@@ -37,7 +37,9 @@ import os
 import sys
 
 import bpy
+import numpy as np
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "shared")))
@@ -58,6 +60,12 @@ ARMS = {}          # (action, side) -> the arm's resting rotations (upper arm, f
 HIP_Z = []         # the walk's pelvis height at each frame
 RUN_Z = []         # the run's
 SPEEDS = {}        # action -> ground speed (studs/s)
+# the coat: its four flaps hang from the hips and only swing out as far as a thigh pushes them
+FLAPS = {"CoatFrontLeft": (-1, 1), "CoatFrontRight": (-1, -1), "CoatBackLeft": (1, 1), "CoatBackRight": (1, -1)}
+COAT = {}          # what the clearance test needs: the coat lining's heightfields and the trousers' points and weights
+COAT_ANG = {}      # (action, frame) -> {flap: deg it swings out}
+COAT_GAP = 0.03    # studs kept between the trousers and the coat's lining
+COAT_SEAM = -0.12  # x of the front seam, between the front flaps
 
 # Armature space, studs: +x is his left, -y his front, the floor at z = -4.3, the hips at the origin.
 POSE = {   # the idle
@@ -176,6 +184,40 @@ def setup(rig):
                       if v.co.x * (1 if side == "Left" else -1) > 0 and v.co.z < FLOOR + 0.12]
         HIP[side] = bones[f"{side}UpperLeg"].head_local.copy()
         LEG[side] = bones[f"{side}UpperLeg"].length + bones[f"{side}LowerLeg"].length
+    coat_setup(rig)
+
+
+def coat_setup(rig):
+    """The coat's lining as two heightfields seen from inside it (how far forward the front flaps' lining is, and how
+    far back the back flaps', at each x and height), and the trousers' points round the hips with their weights."""
+    me = bpy.data.objects["CoatTails"].data
+    tree = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [list(p.vertices) for p in me.polygons])
+    xs, zs = np.arange(-0.80, 0.8001, 0.02), np.arange(-0.80, 0.6201, 0.02)
+    fields = {}
+    for sgn in (-1, 1):
+        Y = np.full((len(xs), len(zs)), np.nan)
+        for i, x in enumerate(xs):
+            for j, z in enumerate(zs):
+                hit = tree.ray_cast(Vector((x, 0.03, z)), Vector((0, sgn, 0)), 1.5)[0]
+                if hit is not None:
+                    Y[i, j] = hit.y
+        fields[sgn] = Y
+    legs = bpy.data.objects["Legs"]
+    names = ["LowerTorso", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg"]
+    gi = {legs.vertex_groups[n].index: k for k, n in enumerate(names) if n in legs.vertex_groups}
+    pts, ws = [], []
+    for v in legs.data.vertices:
+        if -1.4 < v.co.z < 0.55:         # the trouser tops above the hips stay put under the coat
+            w = np.zeros(len(names))
+            for g in v.groups:
+                if g.group in gi:
+                    w[gi[g.group]] = g.weight
+            if w.sum() > 1e-6:
+                pts.append(tuple(v.co) + (1.0,))
+                ws.append(w / w.sum())
+    bones = rig.data.bones
+    COAT.update(xs=xs, zs=zs, fields=fields, names=names, pts=np.array(pts), w=np.array(ws),
+                hinge={n: np.array(bones[n].head_local) for n in FLAPS})
 
 
 # ---------------------------------------------------------------- posing helpers
@@ -294,6 +336,7 @@ def idle(an, phi, f):
         rotate(an, f"{side}UpperArm", "X", (1.0 - POSE["carry"]) * lift)
     claws(an, "Left", phi, 0.02)
     claws(an, "Right", phi, 0.52)
+    coat(an, "Idle", f)
 
 
 # ---------------------------------------------------------------- Walk
@@ -411,6 +454,7 @@ def walk(an, phi, f):
         flex(an, f"{side}Hand", CURL[(side, "Hand")], W["hand_amp"] * trail(W["hand_lag"]))
         an.fk(claw_pose(side, lambda fn, k: POSE["finger"][k - 1] + W["finger_amp"][k - 1] * trail(W["finger_lag"][k - 1]),
                         lambda k: POSE["thumb"][k - 1] + 2.0 * trail(W["finger_lag"][k - 1])))
+    coat(an, "Walk", f)
     SPEEDS["Walk"] = W["stride"] / (W["duty"] * WALK_T / A.FPS)
 
 
@@ -532,7 +576,75 @@ def run(an, phi, f):
         flex(an, f"{side}Hand", CURL[(side, "Hand")], R["hand_amp"] * trail(R["hand_lag"]))
         an.fk(claw_pose(side, lambda fn, k: R["claw"][k - 1] + R["finger_amp"][k - 1] * trail(R["finger_lag"][k - 1]),
                         lambda k: POSE["thumb"][k - 1] + 3.0 * trail(R["finger_lag"][k - 1]), R["spread"]))
+    coat(an, "Run", f)
     SPEEDS["Run"] = R["stride"] / (R["duty"] * RUN_T / A.FPS)
+
+
+# ---------------------------------------------------------------- the coat
+def coat_need(an):
+    """How far (deg) each flap must swing out, in the current pose, to clear the trousers by COAT_GAP: the trousers
+    are posed as the mesh is skinned, taken into the pelvis's frame, turned back about each flap's hinge and tested
+    against the lining."""
+    bpy.context.view_layer.update()
+    C = COAT
+    M = [np.array(an.pb[n].matrix @ an.pb[n].bone.matrix_local.inverted()) for n in C["names"]]
+    P = sum(C["w"][:, k:k + 1] * (C["pts"] @ M[k].T) for k in range(len(M)))
+    Q = (P @ np.linalg.inv(M[0]).T)[:, :3]                    # in the pelvis's rest frame, where the coat hangs
+    th = np.radians(np.arange(0.0, 60.01, 0.5))
+    out = {}
+    xs, zs = C["xs"], C["zs"]
+    for name, (sgn, side) in FLAPS.items():
+        h = C["hinge"][name]
+        mine = Q[:, 0] > (COAT_SEAM if sgn < 0 else 0.0) if side > 0 else Q[:, 0] <= (COAT_SEAM if sgn < 0 else 0.0)
+        q = Q[mine & (Q[:, 2] < h[2])]
+        if not len(q):
+            out[name] = 0.0
+            continue
+        # the flap turns by a about the hinge (x axis), the hem away from the body; turn the trousers back by -a
+        a = (sgn * th)[:, None]
+        dy, dz = q[None, :, 1] - h[1], q[None, :, 2] - h[2]
+        y = h[1] + dy * np.cos(a) + dz * np.sin(a)
+        z = h[2] - dy * np.sin(a) + dz * np.cos(a)
+        i = np.clip(np.rint((q[None, :, 0] - xs[0]) / 0.02).astype(int), 0, len(xs) - 1)
+        j = np.rint((z - zs[0]) / 0.02).astype(int)
+        inside = (j >= 0) & (j < len(zs))
+        Y = np.where(inside, C["fields"][sgn][np.broadcast_to(i, j.shape), np.clip(j, 0, len(zs) - 1)], np.nan)
+        bad = (y < Y + COAT_GAP) if sgn < 0 else (y > Y - COAT_GAP)
+        bad &= ~np.isnan(Y)
+        clear = np.where(~bad.any(axis=1))[0]
+        out[name] = float(np.degrees(th[clear[0]])) if len(clear) else 60.0
+    return out
+
+
+def coat_solve(an):
+    """Works out every action's flap angles: each frame's need, then spread a frame each way and softened, so the
+    flaps swing out and settle back smoothly, never less than they must."""
+    COAT_ANG.clear()
+    for name, T, fn in ACTIONS:
+        raw = []
+        for f in range(T):
+            an.reset()
+            fn(an, f / T, f)
+            raw.append(coat_need(an))
+        for f in range(T):
+            out = {}
+            for flap in FLAPS:
+                d = [max(raw[(f + k + o) % T][flap] for o in (-1, 0, 1)) for k in (-1, 0, 1)]
+                out[flap] = (d[0] + 2 * d[1] + d[2]) / 4
+            COAT_ANG[(name, f)] = out
+    an.reset()
+
+
+def coat(an, action, f):
+    """Swings the coat's flaps out as far as the thighs push them (once coat_solve has worked that out)."""
+    ang = COAT_ANG.get((action, f % {"Idle": IDLE_T, "Walk": WALK_T, "Run": RUN_T}[action]))
+    if not ang:
+        return
+    bpy.context.view_layer.update()
+    across = an.pb["LowerTorso"].matrix.to_3x3().col[0].normalized()     # the hinges run across the pelvis
+    for flap, (sgn, _) in FLAPS.items():
+        if ang[flap] > 1e-3:
+            rotate(an, flap, across, sgn * ang[flap])
 
 
 ACTIONS = [("Idle", IDLE_T, idle), ("Walk", WALK_T, walk), ("Run", RUN_T, run)]
@@ -540,7 +652,7 @@ ACTIONS = [("Idle", IDLE_T, idle), ("Walk", WALK_T, walk), ("Run", RUN_T, run)]
 
 def prepare(rig):
     """Everything the actions need from the rig before keying: the finger axes, the walk's and run's hip heights,
-    and each action's resting arms."""
+    each action's resting arms, and how far the coat's flaps swing out in every frame."""
     setup(rig)
     walk_hips()
     an = A.Animator(rig)
@@ -564,6 +676,7 @@ def prepare(rig):
         for k in ("elbow", "hand", "palm"):
             table[k][side] = m(RUN[k])
     bake_arms(an, "Run", spine, hips, table)
+    coat_solve(an)
 
 
 def main(blend, out):

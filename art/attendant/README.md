@@ -130,6 +130,24 @@ play it with `track:AdjustSpeed(humanoid.WalkSpeed / 20)`.
   shoe against the other), and the loop joins exactly.
 - In Studio, play it at priority `Movement`, in place of the walk when he chases.
 
+### The coat and the shoulders in motion
+
+![Coat and shoulder, before and after](renders/coat_shoulders_before_after.png)
+
+- **The coat hangs from his hips.** It used to be weighted up to 72% to the thighs, so its tails followed the legs
+  even where they didn't touch it, and got dragged and pinched between them. Now it's fixed to the pelvis down
+  to the waist, and below that it's split into four flaps (front and back, left and right) on their own bones.
+  - Every frame of every animation, the trousers are posed and tested against the coat's lining. Each flap swings
+    out only as far as it must to keep 0.03 studs clear of a thigh pushing into it. Then it settles back.
+  - In the run, each front flap swings out up to 25° as its knee drives through. In the walk it's up to 7°, and in
+    the idle it doesn't move. The back tails are never reached by the thighs, so they always hang straight.
+- **The trim moves with the jacket.** The epaulettes, the piping, the front flap and the side windows used to
+  have their own, cruder weights. When the arm swung forward in the run, the epaulette tore away from the
+  shoulder and the armhole piping slid over the sleeve. Now each of them copies its weights from the jacket
+  surface directly under it, so it moves exactly with that surface.
+- **Re-import the model.** The rig gained the four coat bones, so import `export/Attendant.fbx` again before
+  using the animations.
+
 ## Fourth pass: angular hands and the last trim joins
 
 ![third pass vs fourth pass](renders/pass4_before_after.png)
@@ -323,7 +341,7 @@ a part named `Head` would take the `Head` bone's track, and the head would stay 
 build stops with an error if a mesh is ever named like a bone. If you imported the earlier model with a `Head` part,
 re-import `export/Attendant.fbx` before using the animations.
 
-## Rig (`Attendant_Rig`, 52 bones, 50 deforming)
+## Rig (`Attendant_Rig`, 56 bones, 54 deforming)
 
 The bones use R15-style names like the other monsters:
 
@@ -336,10 +354,14 @@ Extra bones:
 
 - `MaskLeft`, `MaskRight`: the two halves of the mask, so the slit can open.
 - `LeafLeft`, `LeafRight`: the pair of leaves on each side (flare, flinch, droop).
+- `CoatFrontLeft`, `CoatFrontRight`, `CoatBackLeft`, `CoatBackRight`: the coat's four flaps, hinged at the waist.
+  The animations swing them out only where a thigh pushes them (see above).
 
 The forward lean is baked into the rest pose, so the rig has no pose offsets. The upper sleeves and sleeve heads are
 part of the jacket surface. Their weights blend from the torso to the arm across the shoulder, so the shoulder
-stretches instead of tearing. Each trouser vertex follows the leg it is nearer to, so the legs separate cleanly
+stretches instead of tearing. Everything lying on the jacket (the epaulettes, the piping, the front flap, the side
+windows) copies the weights of the jacket surface under it. The coat follows the pelvis, and below the waist its
+four flaps. Each trouser vertex follows the leg it is nearer to, so the legs separate cleanly
 when they swing apart instead of webbing across the inseam. The two sides only blend at the seat. The hem follows
 the shin, not the foot, so it doesn't fold when the ankle bends. The shoes are rigid to the feet.
 

@@ -7,6 +7,8 @@ Names follow the other REM CYCLE monsters (Roblox R15 style). Extras:
   MaskLeft/MaskRight   - the two halves of the white pod mask (they can part to open the slit)
   LeafLeft/LeafRight   - the two glass leaves on the sides of the head
   fingers              - three bones each; the claws are the last bone
+  CoatFrontLeft/Right, CoatBackLeft/Right - the coat's four flaps, hinged at the waist; they hang from the hips
+                         and only swing out when a thigh pushes them
 Rest pose: neutral stand, legs side by side, arms hanging a little away from the body, palms turned half back,
 long fingers loosely curled.
 """
@@ -48,7 +50,14 @@ BONES = {
     "MaskRight": ((-0.07, HEAD_Y - 0.30, HH(8.21)), (-0.02, HEAD_Y - 0.45, HH(7.33)), "Head"),
     "LeafLeft": ((0.12, HEAD_Y + 0.0, HH(7.53)), (0.50, HEAD_Y + 0.15, HH(8.28)), "Head"),
     "LeafRight": ((-0.12, HEAD_Y + 0.0, HH(7.53)), (-0.50, HEAD_Y + 0.15, HH(8.28)), "Head"),
+    # the coat's flaps: each hinged on the coat's surface at the waist (COAT_HINGE above the floor, where the front
+    # opens), down to the hem
+    "CoatFrontLeft": ((0.30, -0.27, H(5.30)), (0.33, -0.42, H(3.95)), "LowerTorso"),
+    "CoatFrontRight": ((-0.30, -0.27, H(5.30)), (-0.33, -0.42, H(3.95)), "LowerTorso"),
+    "CoatBackLeft": ((0.28, 0.29, H(5.30)), (0.30, 0.36, H(3.80)), "LowerTorso"),
+    "CoatBackRight": ((-0.28, 0.29, H(5.30)), (-0.30, 0.36, H(3.80)), "LowerTorso"),
 }
+COAT_HINGE = 5.30
 
 _ARM = [  # (bone, head, tail) for his left; the right side mirrors x
     # the arm hangs from the shoulder at the back third of the torso, under the rounded hump of the upper back

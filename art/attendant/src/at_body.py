@@ -436,14 +436,14 @@ def build_torso():
     S = N.cross(Vector((0, 0, 1))).normalized()
     loft(t, [P + N * 0.008 - S * 0.13, P + N * 0.008 + S * 0.13], [(0.016, 0.03)] * 2, hints=N, n=16, p=3.2,
          cap0="round", cap1="round", uv=uvrect("gold"))
-    pieces.append((_new("p_jacket_trim", t), "Trim", "spine"))
+    pieces.append((_new("p_jacket_trim", t), "Trim", "surface"))
 
     # ---- glass torso core seen through the windows
     g = Rigid()
     hs_c = np.linspace(5.58, 6.64, 18)
     rings = [[torso_pt(2 * math.pi * k / 48, h, 0.915) for k in range(48)] for h in hs_c]
     rings_grid(g, rings, "glass", closed=True, centers=[Vector((0, TORSO(h)[3], H(h))) for h in hs_c])
-    pieces.append((_new("p_core", g, "glass"), "Glass", "spine"))
+    pieces.append((_new("p_core", g, "glass"), "Glass", "surface"))
 
     # ---- collar: a stand-up collar open at the front, piped along the top and down the front edges
     # centred on the neck and tipped forward with it, rising out of the neck opening sunk in the jacket's top
@@ -505,7 +505,7 @@ def build_torso():
         + [JACKET["flap_end"]]
     tf = Rigid()
     tube(tf, catmull(flap, 6), 0.023, n=6, cell="lime", step=0.03)
-    pieces.append((_new("p_flap", tf), "Trim", "spine"))
+    pieces.append((_new("p_flap", tf), "Trim", "surface"))
     return pieces
 
 
@@ -617,7 +617,7 @@ def build_epaulettes(objs):
             if N.z < 0:
                 N = -N
             dome(b, P, N, 0.040, 0.030, n=12, cell="gold")
-        pieces.append((_new("p_epaulette_" + ("L" if side > 0 else "R"), b), "Trim", ("epaulette", side)))
+        pieces.append((_new("p_epaulette_" + ("L" if side > 0 else "R"), b), "Trim", "surface"))
     return pieces
 
 

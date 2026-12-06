@@ -213,7 +213,7 @@ A very tall, thin hotel attendant for the green and white eco hotel, with very l
 
 ![The Attendant's head](attendant/renders/detail_head.png)
 
-**Status:** modelled, rigged and skinned (`Attendant.blend`, 52 bones), with three animations:
+**Status:** modelled, rigged and skinned (`Attendant.blend`, 56 bones), with three animations:
 - **Idle** (6 s): a predator keeping up a professional front, leaning in with his head locked on, breathing slowly,
   his claws flexing.
 - **Walk** (3.33 studs/s): long, measured strides with a restrained arm swing.
